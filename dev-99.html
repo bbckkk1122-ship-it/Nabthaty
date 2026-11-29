@@ -1248,6 +1248,27 @@
       });
     }
 
+    // ==================== وضع التركيز وتكبير الخط ====================
+    let isFocusMode = false;
+    const toggleFocusBtn = document.getElementById('toggleFocusBtn');
+    function setFocusMode(active) {
+      isFocusMode = !!active;
+      document.body.classList.toggle('focus-mode', isFocusMode);
+      if (toggleFocusBtn) {
+        toggleFocusBtn.textContent = isFocusMode ? '✕ إنهاء التركيز' : '🎯 تركيز';
+        toggleFocusBtn.classList.toggle('bg-emerald-600', isFocusMode);
+        toggleFocusBtn.classList.toggle('text-white', isFocusMode);
+        toggleFocusBtn.classList.toggle('bg-slate-100', !isFocusMode);
+        toggleFocusBtn.classList.toggle('text-slate-700', !isFocusMode);
+      }
+    }
+    if (toggleFocusBtn) {
+      toggleFocusBtn.addEventListener('click', () => setFocusMode(!isFocusMode));
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isFocusMode) setFocusMode(false);
+    });
+
     // ==================== التنقل بين الأقسام ====================
     const tabHomeBtn = document.getElementById('tabHomeBtn');
     const tabCalcBtn = document.getElementById('tabCalcBtn');
@@ -1346,13 +1367,25 @@
     // ==================== تحديث لوحة الرئيسية وشريط الاستئناف ====================
     let resumeBannerDismissed = false;
     function updateHomeDashboard() {
-      // 1. العد التنازلي للفترة الثانية (23 ديسمبر 2026)
+      // 1. العد التنازلي للفترة الثانية (15 ديسمبر 2026 — الساعة 6:30 مساءً)
       const countdownEl = document.getElementById('homeCountdownPill');
       if (countdownEl) {
-        const target = new Date('2026-12-23T08:00:00+03:00').getTime();
-        const daysLeft = Math.ceil((target - Date.now()) / (1000 * 60 * 60 * 24));
-        if (daysLeft > 0) {
-          countdownEl.textContent = `⏳ تبقّى ${daysLeft} يوماً على الفترة الثانية`;
+        const target = new Date('2026-12-15T18:30:00+03:00').getTime();
+        const diffMs = target - Date.now();
+        if (diffMs > 0) {
+          const totalHours = Math.floor(diffMs / (1000 * 60 * 60));
+          const days = Math.floor(totalHours / 24);
+          const hours = totalHours % 24;
+          const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+          if (days > 0) {
+            countdownEl.textContent = hours > 0
+              ? `⏳ تبقّى ${days} يوم و ${hours} ساعة على الفترة الثانية`
+              : `⏳ تبقّى ${days} يوم على الفترة الثانية`;
+          } else if (hours > 0) {
+            countdownEl.textContent = `⏳ تبقّى ${hours} ساعة و ${mins} دقيقة على الفترة الثانية`;
+          } else {
+            countdownEl.textContent = `⏳ تبقّى ${Math.max(1, mins)} دقيقة على الفترة الثانية`;
+          }
         } else {
           countdownEl.textContent = '🎯 موسم الفترة الثانية للتحصيلي المبكر';
         }
@@ -3359,26 +3392,7 @@
     applyHashRoute();
 
 
-    // ==================== وضع التركيز وتكبير الخط ====================
-    let isFocusMode = false;
-    const toggleFocusBtn = document.getElementById('toggleFocusBtn');
-    function setFocusMode(active) {
-      isFocusMode = !!active;
-      document.body.classList.toggle('focus-mode', isFocusMode);
-      if (toggleFocusBtn) {
-        toggleFocusBtn.textContent = isFocusMode ? '✕ إنهاء التركيز' : '🎯 تركيز';
-        toggleFocusBtn.classList.toggle('bg-emerald-600', isFocusMode);
-        toggleFocusBtn.classList.toggle('text-white', isFocusMode);
-        toggleFocusBtn.classList.toggle('bg-slate-100', !isFocusMode);
-        toggleFocusBtn.classList.toggle('text-slate-700', !isFocusMode);
-      }
-    }
-    if (toggleFocusBtn) {
-      toggleFocusBtn.addEventListener('click', () => setFocusMode(!isFocusMode));
-    }
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && isFocusMode) setFocusMode(false);
-    });
+
 
     const FONT_SCALE_KEY = 'nabthati_exam_font_scale';
     let examFontScale = 1;
@@ -3601,6 +3615,10 @@
         }, downloadCalcCardBtn, '🖼️ بطاقة');
       });
     }
+
+    setInterval(() => {
+      if (!homeSection.classList.contains('hidden')) updateHomeDashboard();
+    }, 60000);
 
     window.__nabthatiReady = true;
   </script>

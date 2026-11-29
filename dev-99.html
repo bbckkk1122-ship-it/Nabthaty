@@ -95,7 +95,7 @@
       border-color: rgba(16, 185, 129, 0.35);
     }
 
-    /* Ambient Corner Glows */
+    /* Ambient Corner Glows (تدرّج ناعم متوافق مع Safari والآيباد) */
     .glow-emerald::before,
     .glow-indigo::before,
     .glow-amber::before,
@@ -103,22 +103,22 @@
     .glow-teal::before {
       content: '';
       position: absolute;
-      top: -40px;
-      right: -40px;
-      width: 170px;
-      height: 170px;
-      border-radius: 9999px;
-      filter: blur(42px);
-      opacity: 0.32;
+      inset: 0;
       pointer-events: none;
+      opacity: 0.85;
       transition: opacity 0.3s ease;
     }
-    .bento-interactive:hover::before { opacity: 0.5; }
-    .glow-emerald::before { background: #10b981; }
-    .glow-indigo::before { background: #6366f1; }
-    .glow-amber::before { background: #f59e0b; }
-    .glow-sky::before { background: #0ea5e9; }
-    .glow-teal::before { background: #14b8a6; }
+    .bento-interactive:hover::before { opacity: 1; }
+    .glow-emerald::before { background: radial-gradient(280px circle at 100% 0%, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0.04) 42%, transparent 72%); }
+    .glow-indigo::before  { background: radial-gradient(280px circle at 100% 0%, rgba(99, 102, 241, 0.13) 0%, rgba(99, 102, 241, 0.04) 42%, transparent 72%); }
+    .glow-amber::before   { background: radial-gradient(280px circle at 100% 0%, rgba(245, 158, 11, 0.15) 0%, rgba(245, 158, 11, 0.04) 42%, transparent 72%); }
+    .glow-sky::before     { background: radial-gradient(280px circle at 100% 0%, rgba(14, 165, 233, 0.13) 0%, rgba(14, 165, 233, 0.04) 42%, transparent 72%); }
+    .glow-teal::before    { background: radial-gradient(280px circle at 100% 0%, rgba(20, 184, 166, 0.14) 0%, rgba(20, 184, 166, 0.04) 42%, transparent 72%); }
+    html.dark .glow-emerald::before { background: radial-gradient(280px circle at 100% 0%, rgba(16, 185, 129, 0.18) 0%, transparent 70%); }
+    html.dark .glow-indigo::before  { background: radial-gradient(280px circle at 100% 0%, rgba(99, 102, 241, 0.18) 0%, transparent 70%); }
+    html.dark .glow-amber::before   { background: radial-gradient(280px circle at 100% 0%, rgba(245, 158, 11, 0.16) 0%, transparent 70%); }
+    html.dark .glow-sky::before     { background: radial-gradient(280px circle at 100% 0%, rgba(14, 165, 233, 0.18) 0%, transparent 70%); }
+    html.dark .glow-teal::before    { background: radial-gradient(280px circle at 100% 0%, rgba(20, 184, 166, 0.18) 0%, transparent 70%); }
 
     /* Glass Header */
     .glass-nav {

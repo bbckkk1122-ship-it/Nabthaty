@@ -15,6 +15,11 @@
   <title>منصة التحصيلي المبكر — الرئيسية + الحاسبة + المحاكيات + المواد | Nabthati</title>
   <meta name="description" content="قدّر درجتك في التحصيلي المبكر بالانحراف المعياري، وجرّب محاكيات إلكترونية بـ 110 أسئلة مع مراجعة الأخطاء وتدريب المواد والقوانين." />
   <meta name="theme-color" content="#059669" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="التحصيلي المبكر" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23059669'/%3E%3Cpath d='M40 130V96h22v34zm39 0V62h22v68zm39 0V40h22v90z' fill='white'/%3E%3C/svg%3E" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="ar_SA" />
   <meta property="og:title" content="منصة التحصيلي المبكر — حاسبة الدرجة + المحاكيات" />
@@ -30,6 +35,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: { sans: ['IBM Plex Sans Arabic', 'Tajawal', 'sans-serif'] },
@@ -63,7 +69,14 @@
     }
 
     :focus-visible { outline: 3px solid #10b981; outline-offset: 2px; }
-    .exam-font { font-family: 'IBM Plex Sans Arabic', 'Tajawal', sans-serif; line-height: 1.9; letter-spacing: 0; }
+    .exam-font { font-family: 'IBM Plex Sans Arabic', 'Tajawal', sans-serif; line-height: 1.9; letter-spacing: 0; font-size: calc(0.98rem * var(--exam-font-scale, 1)) !important; }
+    h3.exam-font { font-size: calc(1.12rem * var(--exam-font-scale, 1)) !important; }
+    /* وضع التركيز الكامل داخل المحاكي */
+    body.focus-mode header,
+    body.focus-mode footer,
+    body.focus-mode #volunteersSection,
+    body.focus-mode #resumeMockBanner { display: none !important; }
+    body.focus-mode main { padding-top: 1.25rem; }
     .katex { direction: ltr; unicode-bidi: isolate; font-size: 1.08em; }
 
     /* Bento Card System */
@@ -250,12 +263,12 @@
         </div>
         <div>
           <div class="text-base sm:text-lg font-black text-slate-900 leading-none tracking-tight">منصة التحصيلي المبكر</div>
-          <div class="text-[11px] font-bold text-emerald-600 mt-1">Nabthati • إصدار 2027</div>
+          <div class="text-[11px] font-bold text-emerald-600 mt-1">إصدار 2027 • <bdi dir="ltr">Nabthati</bdi></div>
         </div>
       </button>
 
       <!-- التبويبات الوسطى (سطح المكتب والآيباد) -->
-      <nav aria-label="التنقل الرئيسي" class="hidden md:flex items-center gap-1 bg-slate-100/80 dark:bg-slate-800/60 p-1 rounded-full border border-slate-200/70">
+      <nav aria-label="التنقل الرئيسي" class="hidden md:flex items-center gap-1 bg-slate-100/90 dark:bg-slate-800/80 p-1 rounded-full border border-slate-200/80 dark:border-slate-700/70">
         <button id="tabHomeBtn" type="button" class="nav-pill active">الرئيسية</button>
         <button id="tabCalcBtn" type="button" class="nav-pill">الحاسبة</button>
         <button id="tabMocksBtn" type="button" class="nav-pill">المحاكيات</button>
@@ -271,6 +284,9 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
             </svg>
             <span class="hidden sm:inline">تصفير</span>
+          </button>
+          <button id="downloadCalcCardBtn" type="button" title="حفظ بطاقة النتيجة كصورة" class="px-3 py-2 rounded-full text-xs font-extrabold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 transition cursor-pointer">
+            🖼️ <span class="hidden sm:inline">بطاقة</span>
           </button>
           <button id="shareBtn" type="button" class="px-3.5 py-2 rounded-full text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-sm cursor-pointer">
             نسخ نتيجتي
@@ -779,17 +795,24 @@
               <h3 id="examTitle" class="text-base sm:text-lg font-black text-slate-900">المحاكي الأول</h3>
               <p id="examAnsweredCounter" class="text-xs font-bold text-emerald-700">تم حل 0 من 110 سؤالاً</p>
             </div>
-            <div class="px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs sm:text-sm font-extrabold text-slate-700 flex items-center gap-1.5" dir="ltr">
-              <span>⏱</span>
+            <button id="examTimerBtn" type="button" title="اضغط للتبديل بين المؤقت التصاعدي والتنازلي (110 دقيقة)" class="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs sm:text-sm font-extrabold text-slate-700 flex items-center gap-1.5 transition cursor-pointer" dir="ltr">
+              <span id="examTimerIcon">⏱</span>
               <span id="examTimerDisplay">00:00</span>
-            </div>
+            </button>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <div class="inline-flex items-center rounded-full bg-slate-100 border border-slate-200 p-0.5" title="تكبير وتصغير خط الأسئلة">
+              <button type="button" data-font-delta="-0.1" class="font-size-btn px-2.5 py-1 rounded-full text-xs font-extrabold text-slate-700 hover:bg-white transition cursor-pointer">أ-</button>
+              <button type="button" data-font-delta="0.1" class="font-size-btn px-2.5 py-1 rounded-full text-xs font-extrabold text-slate-700 hover:bg-white transition cursor-pointer">أ+</button>
+            </div>
+            <button id="toggleFocusBtn" type="button" title="إخفاء الشريط العلوي للتركيز الكامل" class="px-3 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer">
+              🎯 تركيز
+            </button>
             <button id="submitMockBtn" type="button" class="px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-teal-700 text-white hover:bg-teal-800 shadow-sm transition cursor-pointer">
               تسليم الاختبار 🎯
             </button>
             <button id="toggleNavBtn" type="button" class="px-3.5 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
-              خريطة الأسئلة (110)
+              الخريطة (110)
             </button>
             <button id="exitMockBtn" type="button" class="px-3.5 py-2 rounded-full text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 transition cursor-pointer">
               خروج
@@ -896,6 +919,9 @@
           <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
             <div id="subjectBreakdown" class="flex flex-wrap gap-2 text-xs font-bold"></div>
             <div class="flex flex-wrap items-center gap-2">
+              <button id="downloadMockCardBtn" type="button" class="px-5 py-2.5 rounded-full text-sm font-extrabold bg-amber-400 text-slate-900 hover:bg-amber-300 shadow-sm transition cursor-pointer">
+                حفظ بطاقة النتيجة 🖼️
+              </button>
               <button id="shareMockResBtn" type="button" class="px-5 py-2.5 rounded-full text-sm font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition cursor-pointer">
                 نسخ نتيجتي في المحاكي 📋
               </button>
@@ -962,7 +988,11 @@
             <h3 id="physicsLessonTitle" class="text-base sm:text-lg font-black text-slate-900">الدرس</h3>
             <p id="physicsProgressCounter" class="text-xs font-bold text-emerald-700">سؤال 1 من 10</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center rounded-full bg-slate-100 border border-slate-200 p-0.5" title="تكبير وتصغير خط الأسئلة">
+              <button type="button" data-font-delta="-0.1" class="font-size-btn px-2.5 py-1 rounded-full text-xs font-extrabold text-slate-700 hover:bg-white transition cursor-pointer">أ-</button>
+              <button type="button" data-font-delta="0.1" class="font-size-btn px-2.5 py-1 rounded-full text-xs font-extrabold text-slate-700 hover:bg-white transition cursor-pointer">أ+</button>
+            </div>
             <span id="physicsLiveScore" class="px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-xs font-extrabold">الصح: 0 / 0</span>
             <button id="exitPhysicsBtn" type="button" class="px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
               ← قائمة الدروس
@@ -1061,7 +1091,11 @@
             <h3 id="formulasSetTitle" class="text-base sm:text-lg font-black text-slate-900">مجموعة القوانين</h3>
             <p id="formulasProgressCounter" class="text-xs font-bold text-emerald-700">تم حل 0 من 10 سؤالاً</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center rounded-full bg-slate-100 border border-slate-200 p-0.5" title="تكبير وتصغير خط الأسئلة">
+              <button type="button" data-font-delta="-0.1" class="font-size-btn px-2.5 py-1 rounded-full text-xs font-extrabold text-slate-700 hover:bg-white transition cursor-pointer">أ-</button>
+              <button type="button" data-font-delta="0.1" class="font-size-btn px-2.5 py-1 rounded-full text-xs font-extrabold text-slate-700 hover:bg-white transition cursor-pointer">أ+</button>
+            </div>
             <span id="formulasLiveScore" class="px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-xs font-extrabold">الصح: 0 / 0</span>
             <button id="exitFormulasBtn" type="button" class="px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
               ← قائمة القوانين
@@ -1236,6 +1270,7 @@
     }
 
     function switchTab(tab, updateHash = true) {
+      if (tab !== 'mocks' && typeof setFocusMode === 'function') setFocusMode(false);
       homeSection.classList.toggle('hidden', tab !== 'home');
       calcSection.classList.toggle('hidden', tab !== 'calc');
       mocksSection.classList.toggle('hidden', tab !== 'mocks');
@@ -1289,7 +1324,7 @@
         loadFormulasSets();
         trackEvent('open_formulas');
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (updateHash) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     document.getElementById('brandHomeBtn').addEventListener('click', () => switchTab('home'));
@@ -1751,15 +1786,48 @@
       return h > 0 ? `${pad(h)}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
     }
 
+    const MOCK_COUNTDOWN_LIMIT = 110 * 60; // 110 دقيقة (دقيقة لكل سؤال)
+    let timerCountdownMode = false;
+
+    function updateTimerDisplay() {
+      const disp = document.getElementById('examTimerDisplay');
+      const icon = document.getElementById('examTimerIcon');
+      const btn = document.getElementById('examTimerBtn');
+      if (!disp) return;
+      if (timerCountdownMode) {
+        const rem = Math.max(0, MOCK_COUNTDOWN_LIMIT - examState.elapsedSeconds);
+        disp.textContent = formatTime(rem);
+        if (icon) icon.textContent = '⏳';
+        if (btn) {
+          btn.classList.toggle('bg-rose-50', rem <= 600);
+          btn.classList.toggle('text-rose-700', rem <= 600);
+          btn.classList.toggle('border-rose-300', rem <= 600);
+        }
+      } else {
+        disp.textContent = formatTime(examState.elapsedSeconds);
+        if (icon) icon.textContent = '⏱';
+        if (btn) {
+          btn.classList.remove('bg-rose-50', 'text-rose-700', 'border-rose-300');
+        }
+      }
+    }
+
+    const examTimerBtn = document.getElementById('examTimerBtn');
+    if (examTimerBtn) {
+      examTimerBtn.addEventListener('click', () => {
+        timerCountdownMode = !timerCountdownMode;
+        updateTimerDisplay();
+      });
+    }
+
     function startExamTimer() {
       stopExamTimer();
-      const disp = document.getElementById('examTimerDisplay');
-      if (disp) disp.textContent = formatTime(examState.elapsedSeconds);
+      updateTimerDisplay();
       const startedAt = Date.now() - examState.elapsedSeconds * 1000;
       let lastSavedAt = examState.elapsedSeconds;
       examState.timerInterval = setInterval(() => {
         examState.elapsedSeconds = Math.floor((Date.now() - startedAt) / 1000);
-        if (disp) disp.textContent = formatTime(examState.elapsedSeconds);
+        updateTimerDisplay();
         if (examState.elapsedSeconds - lastSavedAt >= 5) { lastSavedAt = examState.elapsedSeconds; saveProgress(); }
       }, 1000);
     }
@@ -2227,6 +2295,7 @@
     document.getElementById('exitMockBtn').addEventListener('click', () => {
       saveProgress();
       stopExamTimer();
+      setFocusMode(false);
       mockExamView.classList.add('hidden');
       mocksListView.classList.remove('hidden');
       renderMocksGrid();
@@ -2309,6 +2378,7 @@
       trackEvent('submit_mock', { mock_id: String(examState.mockId), total_mistakes: totalMistakes });
       renderMockResult();
       updateHomeDashboard();
+      setFocusMode(false);
       mockExamView.classList.add('hidden');
       mockResultView.classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2322,6 +2392,7 @@
       examState.mistakeFilter = 'الكل';
       renderMockResult();
       mocksListView.classList.add('hidden');
+      setFocusMode(false);
       mockExamView.classList.add('hidden');
       mockResultView.classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2513,7 +2584,8 @@
 
       const inMock = !mocksSection.classList.contains('hidden') && !mockExamView.classList.contains('hidden');
       const inPhysics = !physicsSection.classList.contains('hidden') && !physicsQuizView.classList.contains('hidden');
-      if (!inMock && !inPhysics) return;
+      const inFormulas = !formulasSection.classList.contains('hidden') && !formulasQuizView.classList.contains('hidden');
+      if (!inMock && !inPhysics && !inFormulas) return;
 
       if (inMock) {
         if (e.key === 'ArrowLeft') {
@@ -2565,6 +2637,33 @@
             e.preventDefault();
             physicsState.answers[idx] = optIdx;
             renderPhysicsQuestion();
+          }
+        }
+      } else if (inFormulas && formulasState.activeSet) {
+        const questions = formulasState.activeSet.questions;
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          if (formulasState.currentIdx < questions.length - 1) {
+            formulasState.currentIdx++;
+            renderFormulaQuestion();
+          } else {
+            showFormulasResult();
+          }
+        } else if (e.key === 'ArrowRight') {
+          if (formulasState.currentIdx > 0) {
+            e.preventDefault();
+            formulasState.currentIdx--;
+            renderFormulaQuestion();
+          }
+        } else if (e.key >= '1' && e.key <= '4') {
+          const idx = formulasState.currentIdx;
+          if (formulasState.answers[idx] !== undefined) return;
+          const optIdx = parseInt(e.key, 10) - 1;
+          const q = questions[idx];
+          if (q && Array.isArray(q.options) && optIdx < q.options.length) {
+            e.preventDefault();
+            formulasState.answers[idx] = optIdx;
+            renderFormulaQuestion();
           }
         }
       }
@@ -2683,7 +2782,7 @@
             </div>
             <h3 class="text-lg font-black text-slate-900">${lesson.title}</h3>
             <p class="text-xs text-slate-500 leading-relaxed">${lesson.subtitle || ''}</p>
-            ${best ? `<p class="text-[11px] font-extrabold text-teal-700 bg-teal-50/70 px-3 py-1.5 rounded-xl">أفضل نتيجة محفوظة: ${best.correct} / ${best.total} (${Math.round((best.correct / best.total) * 100)}%)</p>` : ''}
+            ${best ? `<p class="text-[11px] font-extrabold text-teal-700 bg-teal-50/70 px-3 py-1.5 rounded-xl">أفضل نتيجة محفوظة: <bdi dir="ltr">${best.correct} / ${best.total} (${Math.round((best.correct / best.total) * 100)}%)</bdi></p>` : ''}
           </div>
           <button type="button" class="relative z-10 w-full py-2.5 rounded-full text-sm font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition cursor-pointer">
             ${best ? 'إعادة التدريب على الدرس ←' : 'ابدأ التدريب ←'}
@@ -3001,7 +3100,7 @@
             </div>
             <h3 class="text-lg font-black text-slate-900">${setObj.title}</h3>
             <p class="text-xs text-slate-500 leading-relaxed">${setObj.subtitle || ''}</p>
-            ${best ? `<p class="text-[11px] font-extrabold text-teal-700 bg-teal-50/70 px-3 py-1.5 rounded-xl">أفضل نتيجة محفوظة: ${best.correct} / ${best.total} (${Math.round((best.correct / best.total) * 100)}%)</p>` : ''}
+            ${best ? `<p class="text-[11px] font-extrabold text-teal-700 bg-teal-50/70 px-3 py-1.5 rounded-xl">أفضل نتيجة محفوظة: <bdi dir="ltr">${best.correct} / ${best.total} (${Math.round((best.correct / best.total) * 100)}%)</bdi></p>` : ''}
           </div>
           <button type="button" class="relative z-10 w-full py-2.5 rounded-full text-sm font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition cursor-pointer">
             ${best ? 'إعادة التدريب ←' : 'ابدأ التدريب ←'}
@@ -3258,6 +3357,250 @@
     setCap(state.maxCap);
     renderMocksGrid();
     applyHashRoute();
+
+
+    // ==================== وضع التركيز وتكبير الخط ====================
+    let isFocusMode = false;
+    const toggleFocusBtn = document.getElementById('toggleFocusBtn');
+    function setFocusMode(active) {
+      isFocusMode = !!active;
+      document.body.classList.toggle('focus-mode', isFocusMode);
+      if (toggleFocusBtn) {
+        toggleFocusBtn.textContent = isFocusMode ? '✕ إنهاء التركيز' : '🎯 تركيز';
+        toggleFocusBtn.classList.toggle('bg-emerald-600', isFocusMode);
+        toggleFocusBtn.classList.toggle('text-white', isFocusMode);
+        toggleFocusBtn.classList.toggle('bg-slate-100', !isFocusMode);
+        toggleFocusBtn.classList.toggle('text-slate-700', !isFocusMode);
+      }
+    }
+    if (toggleFocusBtn) {
+      toggleFocusBtn.addEventListener('click', () => setFocusMode(!isFocusMode));
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isFocusMode) setFocusMode(false);
+    });
+
+    const FONT_SCALE_KEY = 'nabthati_exam_font_scale';
+    let examFontScale = 1;
+    try {
+      const savedScale = parseFloat(localStorage.getItem(FONT_SCALE_KEY));
+      if (Number.isFinite(savedScale) && savedScale >= 0.8 && savedScale <= 1.4) examFontScale = savedScale;
+    } catch {}
+    document.documentElement.style.setProperty('--exam-font-scale', String(examFontScale));
+
+    document.querySelectorAll('.font-size-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const delta = parseFloat(btn.dataset.fontDelta) || 0;
+        examFontScale = Math.round(clamp(examFontScale + delta, 0.85, 1.35) * 100) / 100;
+        document.documentElement.style.setProperty('--exam-font-scale', String(examFontScale));
+        try { localStorage.setItem(FONT_SCALE_KEY, String(examFontScale)); } catch {}
+      });
+    });
+
+    // ==================== مولّد بطاقة النتيجة كصورة جاهزة للمشاركة ====================
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    async function exportScoreCardImage(opts, triggerBtn, defaultLabel) {
+      const prevHTML = triggerBtn ? triggerBtn.innerHTML : '';
+      if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = 'جارٍ تجهيز الصورة…'; }
+      try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        const W = 1080, H = 1080;
+        const canvas = document.createElement('canvas');
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        ctx.direction = 'rtl';
+
+        // خلفية متدرجة فخمة
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#022c22');
+        bg.addColorStop(0.55, '#065f46');
+        bg.addColorStop(1, '#0f766e');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // توهجات ناعمة في الزوايا
+        const g1 = ctx.createRadialGradient(920, 140, 20, 920, 140, 340);
+        g1.addColorStop(0, 'rgba(52, 211, 153, 0.28)');
+        g1.addColorStop(1, 'rgba(52, 211, 153, 0)');
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, W, H);
+
+        const g2 = ctx.createRadialGradient(160, 920, 20, 160, 920, 360);
+        g2.addColorStop(0, 'rgba(251, 191, 36, 0.18)');
+        g2.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, W, H);
+
+        // بطاقة مركزية زجاجية
+        roundRectPath(ctx, 64, 64, W - 128, H - 128, 48);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.stroke();
+
+        // الشارة العلوية
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+        roundRectPath(ctx, W / 2 - 220, 118, 440, 56, 28);
+        ctx.fill();
+        ctx.fillStyle = '#a7f3d0';
+        ctx.font = '800 24px "IBM Plex Sans Arabic", Tajawal, sans-serif';
+        ctx.fillText(opts.badge || 'منصة التحصيلي المبكر • Nabthati', W / 2, 155);
+
+        // العنوان
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 42px "IBM Plex Sans Arabic", Tajawal, sans-serif';
+        ctx.fillText(opts.title || 'توقع الدرجة في التحصيلي المبكر', W / 2, 240);
+
+        // الدرجة الكبيرة
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 170px "IBM Plex Sans Arabic", Tajawal, sans-serif';
+        ctx.fillText(String(opts.score), W / 2, 430);
+
+        ctx.fillStyle = '#6ee7b7';
+        ctx.font = '700 32px "IBM Plex Sans Arabic", Tajawal, sans-serif';
+        ctx.fillText(`من ${opts.maxCap || 1000}   •   ${opts.zText || ''}`, W / 2, 492);
+
+        // 3 بطاقات إحصائيات (العلمي / المهارات / الإجمالي)
+        const cards = [
+          { label: 'القسم العلمي (75%)', val: String(opts.sciScore), sub: opts.sciSub || '' },
+          { label: 'قسم المهارات (25%)', val: String(opts.skillsScore), sub: opts.skillsSub || '' },
+          { label: 'إجمالي الإجابات الصح', val: String(opts.totalCorrect), sub: opts.durationText || 'تقدير إحصائي' }
+        ];
+        const cardW = 280, cardH = 185, gap = 24;
+        const startX = (W - (cardW * 3 + gap * 2)) / 2;
+        cards.forEach((c, i) => {
+          const x = startX + i * (cardW + gap);
+          const y = 550;
+          roundRectPath(ctx, x, y, cardW, cardH, 28);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.11)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#d1fae5';
+          ctx.font = '700 20px "IBM Plex Sans Arabic", Tajawal, sans-serif';
+          ctx.fillText(c.label, x + cardW / 2, y + 48);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 50px "IBM Plex Sans Arabic", Tajawal, sans-serif';
+          ctx.fillText(c.val, x + cardW / 2, y + 112);
+
+          ctx.fillStyle = '#a7f3d0';
+          ctx.font = '600 18px "IBM Plex Sans Arabic", Tajawal, sans-serif';
+          ctx.fillText(c.sub, x + cardW / 2, y + 154);
+        });
+
+        // تفصيل المواد (إن وجد في المحاكي)
+        if (Array.isArray(opts.subjects) && opts.subjects.length > 0) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+          ctx.font = '700 24px "IBM Plex Sans Arabic", Tajawal, sans-serif';
+          ctx.fillText(opts.subjects.join('   •   '), W / 2, 815);
+        } else if (opts.subtitle) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+          ctx.font = '700 25px "IBM Plex Sans Arabic", Tajawal, sans-serif';
+          ctx.fillText(opts.subtitle, W / 2, 815);
+        }
+
+        // خط فاصل وتوقيع المنصة
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.beginPath();
+        ctx.moveTo(140, 880);
+        ctx.lineTo(W - 140, 880);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '800 26px "IBM Plex Sans Arabic", Tajawal, sans-serif';
+        ctx.fillText('جرّب المحاكي والحاسبة عبر قروب التحصيلي المبكر: t.me/KFUPMCD', W / 2, 935);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.font = '600 20px "IBM Plex Sans Arabic", Tajawal, sans-serif';
+        ctx.fillText('Nabthati • @mqwwsk  |  تقدير إحصائي تدريبي وليس نتيجة رسمية', W / 2, 978);
+
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) throw new Error('Canvas blob failed');
+        const file = new File([blob], 'nabthati-score.png', { type: 'image/png' });
+
+        // المشاركة الأصلية بالصورة على الجوال/الآيباد إن توفرت
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: opts.title || 'نتيجتي في التحصيلي المبكر' });
+            return;
+          } catch (e) {
+            if (e && e.name === 'AbortError') return;
+          }
+        }
+
+        // تحميل مباشر للصورة
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'nabthati-score.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      } catch (err) {
+        console.error('Score card export failed', err);
+        alert('تعذّر إنشاء الصورة على هذا المتصفح، يمكنك استخدام زر نسخ النتيجة.');
+      } finally {
+        if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.innerHTML = prevHTML || defaultLabel; }
+      }
+    }
+
+    const downloadMockCardBtn = document.getElementById('downloadMockCardBtn');
+    if (downloadMockCardBtn) {
+      downloadMockCardBtn.addEventListener('click', () => {
+        const r = examState.lastResult;
+        if (!r) return;
+        const subjects = Object.entries(r.bySubject || {}).map(([s, d]) => `${s}: ${d.correct}/${d.total}`);
+        exportScoreCardImage({
+          badge: 'نتيجة المحاكي الإلكتروني • Nabthati',
+          title: examState.meta ? examState.meta.title : 'محاكي الفترة الأولى',
+          score: document.getElementById('resPredictedScore').textContent,
+          maxCap: 1000,
+          zText: `معيار الانحراف ${document.getElementById('resZScore').textContent}`,
+          sciScore: document.getElementById('resSciScore').textContent,
+          sciSub: document.getElementById('resSciMistakes').textContent,
+          skillsScore: document.getElementById('resSkillsScore').textContent,
+          skillsSub: document.getElementById('resSkillsMistakes').textContent,
+          totalCorrect: document.getElementById('resTotalCorrect').textContent,
+          durationText: r.durationSeconds ? `الوقت: ${formatTime(r.durationSeconds)}` : 'مكتمل ✓',
+          subjects
+        }, downloadMockCardBtn, 'حفظ بطاقة النتيجة 🖼️');
+      });
+    }
+
+    const downloadCalcCardBtn = document.getElementById('downloadCalcCardBtn');
+    if (downloadCalcCardBtn) {
+      downloadCalcCardBtn.addEventListener('click', () => {
+        exportScoreCardImage({
+          badge: 'حاسبة التحصيلي المبكر • Nabthati',
+          title: 'التوقع المنطقي لدرجتي',
+          score: el.heroTotalScore.textContent,
+          maxCap: el.heroMaxCap.textContent,
+          zText: `معيار الانحراف ${el.heroZScore.textContent}`,
+          sciScore: el.heroSciScore.textContent,
+          sciSub: el.heroSciRaw.textContent,
+          skillsScore: el.heroSkillsScore.textContent,
+          skillsSub: el.heroSkillsRaw.textContent,
+          totalCorrect: el.userCorrectInfo.textContent,
+          durationText: `متوسط الطلاب: ${state.avgMistakes} خطأ`,
+          subtitle: el.heroPercentileText.textContent
+        }, downloadCalcCardBtn, '🖼️ بطاقة');
+      });
+    }
 
     window.__nabthatiReady = true;
   </script>

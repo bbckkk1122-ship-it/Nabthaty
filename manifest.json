@@ -1,0 +1,19 @@
+{
+  "name": "منصة التحصيلي المبكر — Nabthati",
+  "short_name": "التحصيلي المبكر",
+  "description": "حاسبة الدرجة بالانحراف المعياري، محاكيات 110 أسئلة، وتدريب المواد والقوانين للتحصيلي المبكر.",
+  "start_url": "./dev-99.html",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#f4f6f9",
+  "theme_color": "#059669",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23059669'/%3E%3Cpath d='M112 368V272h64v96zm112 0V176h64v192zm112 0V112h64v256z' fill='white'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

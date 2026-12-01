@@ -274,6 +274,7 @@
         <button id="tabMocksBtn" type="button" class="nav-pill">المحاكيات</button>
         <button id="tabPhysicsBtn" type="button" class="nav-pill">المواد</button>
         <button id="tabFormulasBtn" type="button" class="nav-pill">القوانين</button>
+        <button id="tabWeightedBtn" type="button" class="nav-pill">الموزونات</button>
       </nav>
 
       <!-- أزرار الإجراءات السريعة -->
@@ -312,6 +313,7 @@
         <button data-mob-tab="mocks" type="button" class="nav-pill text-xs">المحاكيات</button>
         <button data-mob-tab="physics" type="button" class="nav-pill text-xs">المواد</button>
         <button data-mob-tab="formulas" type="button" class="nav-pill text-xs">القوانين</button>
+        <button data-mob-tab="weighted" type="button" class="nav-pill text-xs">الموزونات</button>
       </div>
     </div>
   </header>
@@ -436,8 +438,8 @@
         </button>
       </div>
 
-      <!-- الصف الثالث: 3 بطاقات (Bento 3-Col) -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <!-- الصف الثالث: 4 بطاقات (Bento 4-Col) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <!-- بطاقة 3: حاسبة الدرجة -->
         <button data-nav-target="calc" type="button" class="bento-card bento-interactive glow-teal p-6 text-right flex flex-col justify-between gap-5 cursor-pointer group">
           <div class="relative z-10 flex items-center justify-between">
@@ -455,6 +457,26 @@
           <div class="relative z-10 flex items-center gap-1.5 text-xs font-extrabold text-teal-700">
             <span>فتح الحاسبة</span>
             <span class="w-5 h-5 rounded-full bg-teal-50 flex items-center justify-center group-hover:-translate-x-1 transition">‹</span>
+          </div>
+        </button>
+
+        <!-- بطاقة 3.5: حاسبة الموزونات وتخصصات البترول -->
+        <button data-nav-target="weighted" type="button" class="bento-card bento-interactive glow-emerald p-6 text-right flex flex-col justify-between gap-5 cursor-pointer group">
+          <div class="relative z-10 flex items-center justify-between">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/25">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342" />
+              </svg>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-black border border-emerald-200/70">34 تخصصاً</span>
+          </div>
+          <div class="relative z-10 space-y-1">
+            <h3 class="text-lg font-black text-slate-900">موزونات جامعة البترول</h3>
+            <p class="text-xs text-slate-500 font-medium leading-relaxed">احسب موزونتك (قدرات 50% + مبكر 50%) مع ميزة رفع التخصصات (+1% إلى +2%).</p>
+          </div>
+          <div class="relative z-10 flex items-center gap-1.5 text-xs font-extrabold text-emerald-700">
+            <span>حساب الموزونة</span>
+            <span class="w-5 h-5 rounded-full bg-emerald-50 flex items-center justify-center group-hover:-translate-x-1 transition">‹</span>
           </div>
         </button>
 
@@ -1163,6 +1185,240 @@
       </div>
 
     </div>
+
+    <!-- ==================== الخانة الخامسة: الموزونات (جامعة البترول) ==================== -->
+    <div id="weightedSection" class="hidden space-y-6 view-enter">
+
+      <!-- البطاقة العلوية -->
+      <section class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-emerald-900 via-emerald-800 to-teal-800 text-white p-6 sm:p-8 shadow-xl shadow-emerald-900/15">
+        <div class="absolute -left-16 -top-16 w-64 h-64 rounded-full bg-white/10 blur-3xl pointer-events-none"></div>
+        <div class="absolute -right-12 -bottom-20 w-72 h-72 rounded-full bg-teal-400/20 blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-extrabold text-emerald-50 border border-white/15">
+              🎓 القبول المبكر • جامعة الملك فهد للبترول والمعادن
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight">حاسبة موزونة جامعة البترول</h2>
+            <p class="text-xs sm:text-sm text-emerald-100/90 font-medium">
+              احسب موزونتك التقديرية وقارنها بجميع التخصصات الـ 34 مع إمكانية رفع موزونة التخصصات (+1% إلى +2%) للاحتياط.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3 text-xs sm:text-sm font-extrabold shrink-0">
+            <span class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-900">حسبة الموزونة</span>
+            <span>القدرات 50% <span class="text-emerald-200 font-bold">(÷ 2)</span></span>
+            <span class="text-emerald-300">+</span>
+            <span>المبكر 50% <span class="text-emerald-200 font-bold">(÷ 20)</span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- منطقة الإدخال والنتيجة -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- بطاقة الإدخال -->
+        <div class="lg:col-span-7 bento-card p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">طريقة الإدخال</h3>
+              <p class="text-xs text-slate-500">اختر إدخال درجة المبكر الكلية أو تفصيل العلمي والمهارات</p>
+            </div>
+            <button id="importFromCalcBtn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 transition cursor-pointer">
+              ⚡ استيراد توقعي من الحاسبة
+            </button>
+          </div>
+
+          <!-- التبديل بين الطريقتين -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-slate-100 border border-slate-200/80">
+            <button id="wModeTotalBtn" type="button" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-emerald-700 shadow-sm transition cursor-pointer">
+              باستخدام درجة المبكر الكلية
+            </button>
+            <button id="wModeSectionsBtn" type="button" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+              العلمي (75%) + المهارات (25%)
+            </button>
+          </div>
+
+          <!-- تنبيه شروط الجامعة -->
+          <div id="kfupmConditionNote" class="rounded-2xl bg-amber-50 border border-amber-200/80 px-4 py-3 text-xs font-bold text-amber-900 flex items-start gap-2.5">
+            <span class="text-base leading-none shrink-0">⚠️</span>
+            <span id="kfupmConditionText">تذكير: للتقديم على الجامعة يجب تحقيق درجة <strong>85 فأعلى</strong> في القدرات، و<strong>55 فأعلى</strong> في اختبار ستيب (STEP).</span>
+          </div>
+
+          <!-- حقل القدرات (مشترك) -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="wQuduratInput" class="text-sm font-extrabold text-slate-800">درجة القدرات (50% من الموزونة)</label>
+              <span class="text-xs font-bold text-slate-400">من 100</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-w-step="wQuduratInput" data-delta="-1" class="w-11 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-lg transition cursor-pointer shrink-0">−</button>
+              <input id="wQuduratInput" type="number" inputmode="decimal" min="0" max="100" step="0.5" placeholder="مثال: 96" class="w-full h-11 text-center rounded-2xl border border-slate-200 bg-slate-50 font-black text-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="button" data-w-step="wQuduratInput" data-delta="1" class="w-11 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-lg transition cursor-pointer shrink-0">+</button>
+            </div>
+          </div>
+
+          <!-- الوضع 1: درجة التحصيلي المبكر الكلية -->
+          <div id="wTotalFields" class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="wTahsiliTotalInput" class="text-sm font-extrabold text-slate-800">درجة التحصيلي المبكر الكلية (50% من الموزونة)</label>
+              <span class="text-xs font-bold text-slate-400">من 1000</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-w-step="wTahsiliTotalInput" data-delta="-5" class="w-11 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-lg transition cursor-pointer shrink-0">−</button>
+              <input id="wTahsiliTotalInput" type="number" inputmode="decimal" min="0" max="1000" step="1" placeholder="مثال: 780" class="w-full h-11 text-center rounded-2xl border border-slate-200 bg-slate-50 font-black text-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="button" data-w-step="wTahsiliTotalInput" data-delta="5" class="w-11 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-lg transition cursor-pointer shrink-0">+</button>
+            </div>
+          </div>
+
+          <!-- الوضع 2: القسم العلمي (75%) + قسم المهارات (25%) -->
+          <div id="wSectionFields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label for="wSciInput" class="text-sm font-extrabold text-slate-800">القسم العلمي (75%)</label>
+                <span class="text-xs font-bold text-slate-400">من 1000</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-w-step="wSciInput" data-delta="-5" class="w-10 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-lg transition cursor-pointer shrink-0">−</button>
+                <input id="wSciInput" type="number" inputmode="decimal" min="0" max="1000" step="1" placeholder="مثال: 800" class="w-full h-11 text-center rounded-2xl border border-slate-200 bg-slate-50 font-black text-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <button type="button" data-w-step="wSciInput" data-delta="5" class="w-10 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-lg transition cursor-pointer shrink-0">+</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label for="wSkillsInput" class="text-sm font-extrabold text-slate-800">قسم المهارات (25%)</label>
+                <span class="text-xs font-bold text-slate-400">من 1000</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-w-step="wSkillsInput" data-delta="-5" class="w-10 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-lg transition cursor-pointer shrink-0">−</button>
+                <input id="wSkillsInput" type="number" inputmode="decimal" min="0" max="1000" step="1" placeholder="مثال: 750" class="w-full h-11 text-center rounded-2xl border border-slate-200 bg-slate-50 font-black text-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <button type="button" data-w-step="wSkillsInput" data-delta="5" class="w-10 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-lg transition cursor-pointer shrink-0">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button id="calcWeightedBtn" type="button" class="flex-1 sm:flex-none px-7 py-3 rounded-full text-sm font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition cursor-pointer">
+              احسب الموزونة 🎯
+            </button>
+            <button id="resetWeightedBtn" type="button" class="px-4 py-3 rounded-full text-xs sm:text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+              مسح القيم
+            </button>
+          </div>
+        </div>
+
+        <!-- بطاقة النتيجة والتفصيل -->
+        <div class="lg:col-span-5 bento-card glow-emerald p-5 sm:p-6 space-y-5">
+          <div class="relative z-10 flex items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="text-xs font-extrabold text-emerald-700">موزونتك التقديرية</div>
+              <div id="wQualifiedCountText" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-extrabold border border-emerald-200/70">
+                أدخل درجاتك لحساب التأهّل
+              </div>
+              <p id="wQualifiedHint" class="text-xs text-slate-500 font-medium leading-relaxed">
+                ستظهر لك التخصصات التي تؤهلك لها موزونتك مباشرةً بالأسفل.
+              </p>
+            </div>
+
+            <!-- دائرة الموزونة -->
+            <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+              <svg class="w-28 h-28 -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8" class="text-slate-100" />
+                <circle id="wScoreRing" cx="50" cy="50" r="42" fill="none" stroke="#059669" stroke-width="8" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" style="transition: stroke-dashoffset 0.45s ease;" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span id="wTotalScoreDisplay" class="text-2xl font-black text-slate-900" dir="ltr">--</span>
+                <span class="text-[10px] font-bold text-slate-400">من 100</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- كيف حسبت -->
+          <div class="relative z-10 rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-2.5 text-xs sm:text-sm">
+            <div class="text-xs font-extrabold text-slate-500 pb-1 border-b border-slate-200/70">تفصيل الحسبة</div>
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-600">القدرات ÷ 2 (50%)</span>
+              <span id="wBreakQudurat" class="font-extrabold text-slate-900" dir="ltr">--</span>
+            </div>
+            <div id="wBreakSectionsRow" class="hidden flex items-center justify-between text-xs text-slate-500">
+              <span>درجة المبكر (75% علمي + 25% مهارات)</span>
+              <span id="wBreakDerivedTahsili" class="font-extrabold text-teal-700" dir="ltr">--</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-600">المبكر ÷ 20 (50%)</span>
+              <span id="wBreakTahsili" class="font-extrabold text-slate-900" dir="ltr">--</span>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-200/80">
+              <span class="font-black text-emerald-700">الموزونة النهائية</span>
+              <span id="wBreakFinal" class="text-base font-black text-emerald-700" dir="ltr">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- لوحة ميزة رفع موزونات التخصصات للاحتياط (+0% إلى +2%) -->
+      <div class="bento-card p-5 sm:p-6 space-y-4 border-emerald-200/70">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-900 text-[11px] font-black">ميزة الاحتياط</span>
+              <h3 class="text-base font-extrabold text-slate-900">رفع موزونة التخصصات المتوقعة (+0% إلى +2%)</h3>
+            </div>
+            <p class="text-xs text-slate-500 font-medium">
+              ارفع موزونات جميع التخصصات دفعة واحدة (من نسبة إلى نسبتين) لحساب حساب أي ارتفاع محتمل هذا العام، أو عدّل كل تخصص بشكل مستقل من بطاقته.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="wGlobalBoostBadge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold border border-emerald-200/70" dir="ltr">+0.00%</span>
+            <button id="wResetCustomBoostsBtn" type="button" class="hidden px-3 py-1.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 transition cursor-pointer">
+              تصفير المخصص
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-w-boost="0" class="w-boost-btn px-3.5 py-2 rounded-full text-xs font-extrabold bg-emerald-600 text-white shadow-sm transition cursor-pointer">فعلي 2026 (+0)</button>
+          <button type="button" data-w-boost="0.5" class="w-boost-btn px-3.5 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">+0.5%</button>
+          <button type="button" data-w-boost="1" class="w-boost-btn px-3.5 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">+1.0% (نسبة)</button>
+          <button type="button" data-w-boost="1.5" class="w-boost-btn px-3.5 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">+1.5%</button>
+          <button type="button" data-w-boost="2" class="w-boost-btn px-3.5 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">+2.0% (نسبتين)</button>
+          <div class="flex-1 min-w-[160px] flex items-center gap-2 sm:pr-2">
+            <input id="wGlobalBoostRange" type="range" min="0" max="2" step="0.25" value="0" class="w-full amber-thumb" aria-label="نسبة الرفع العام للموزونات" />
+          </div>
+        </div>
+      </div>
+
+      <!-- قسم قائمة التخصصات (34 تخصصاً) -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <h3 class="text-xl font-black text-slate-900">التخصصات</h3>
+            <span id="wMajorsShowingBadge" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-extrabold">34 تخصصاً</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <input id="wSearchInput" type="text" placeholder="ابحث عن تخصص أو رمز (مثل PETE)..." class="flex-1 sm:w-64 px-4 py-2 rounded-full border border-slate-200 bg-white text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <select id="wSortSelect" aria-label="ترتيب التخصصات" class="px-3.5 py-2 rounded-full border border-slate-200 bg-white text-xs font-extrabold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+              <option value="asc">الأقل موزونة أولاً</option>
+              <option value="desc">الأعلى موزونة أولاً</option>
+              <option value="alpha">الترتيب الأبجدي</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-w-filter="all" class="w-filter-btn px-4 py-1.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white shadow-sm transition cursor-pointer">الكل (34)</button>
+          <button type="button" data-w-filter="qualified" class="w-filter-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-emerald-400 transition cursor-pointer">المؤهل لها فقط ✓</button>
+          <button type="button" data-w-filter="unqualified" class="w-filter-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-rose-400 transition cursor-pointer">غير المؤهل لها</button>
+        </div>
+
+        <div class="rounded-2xl bg-amber-50/80 border border-amber-200/70 px-4 py-2.5 text-xs font-bold text-amber-900">
+          ℹ️ تحذير: الحدود الموضحة تقريبية للعام 2026 وليست مرجعاً رسمياً، والقبول النهائي يعود لجامعة الملك فهد للبترول والمعادن.
+        </div>
+
+        <div id="wMajorsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+
+    </div>
+
   </main>
 
   <!-- قسم قائمة المساهمين -->
@@ -1275,6 +1531,7 @@
     const tabMocksBtn = document.getElementById('tabMocksBtn');
     const tabPhysicsBtn = document.getElementById('tabPhysicsBtn');
     const tabFormulasBtn = document.getElementById('tabFormulasBtn');
+    const tabWeightedBtn = document.getElementById('tabWeightedBtn');
     const mobTabBtns = document.querySelectorAll('[data-mob-tab]');
 
     const homeSection = document.getElementById('homeSection');
@@ -1282,6 +1539,7 @@
     const mocksSection = document.getElementById('mocksSection');
     const physicsSection = document.getElementById('physicsSection');
     const formulasSection = document.getElementById('formulasSection');
+    const weightedSection = document.getElementById('weightedSection');
     const calcHeaderActions = document.getElementById('calcHeaderActions');
 
     function trackEvent(eventName, params = {}) {
@@ -1297,6 +1555,7 @@
       mocksSection.classList.toggle('hidden', tab !== 'mocks');
       physicsSection.classList.toggle('hidden', tab !== 'physics');
       formulasSection.classList.toggle('hidden', tab !== 'formulas');
+      weightedSection.classList.toggle('hidden', tab !== 'weighted');
 
       if (calcHeaderActions) {
         calcHeaderActions.classList.toggle('hidden', tab !== 'calc');
@@ -1308,7 +1567,8 @@
         calc: tabCalcBtn,
         mocks: tabMocksBtn,
         physics: tabPhysicsBtn,
-        formulas: tabFormulasBtn
+        formulas: tabFormulasBtn,
+        weighted: tabWeightedBtn
       };
       Object.entries(tabMap).forEach(([k, btn]) => {
         if (btn) btn.classList.toggle('active', k === tab);
@@ -1344,6 +1604,12 @@
         }
         loadFormulasSets();
         trackEvent('open_formulas');
+      } else if (tab === 'weighted') {
+        if (updateHash && window.location.hash !== '#weighted') {
+          try { history.replaceState(null, '', '#weighted'); } catch {}
+        }
+        if (typeof renderWeightedAll === 'function') renderWeightedAll();
+        trackEvent('open_weighted_calculator');
       }
       if (updateHash) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1354,6 +1620,7 @@
     tabMocksBtn.addEventListener('click', () => switchTab('mocks'));
     tabPhysicsBtn.addEventListener('click', () => switchTab('physics'));
     tabFormulasBtn.addEventListener('click', () => switchTab('formulas'));
+    tabWeightedBtn.addEventListener('click', () => switchTab('weighted'));
     mobTabBtns.forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.mobTab)));
     document.querySelectorAll('[data-nav-target]').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.navTarget));
@@ -3372,6 +3639,7 @@
       else if (h === '#mock' || h === '#mocks') switchTab('mocks', false);
       else if (h === '#physics') switchTab('physics', false);
       else if (h === '#formulas') switchTab('formulas', false);
+      else if (h === '#weighted' || h === '#mawzoonah' || h === '#majors') switchTab('weighted', false);
       else switchTab('home', false);
     }
     window.addEventListener('hashchange', applyHashRoute);
@@ -3619,6 +3887,420 @@
     setInterval(() => {
       if (!homeSection.classList.contains('hidden')) updateHomeDashboard();
     }, 60000);
+
+
+    // ==================== منطق خانة الموزونات (جامعة البترول) ====================
+    const KFUPM_MAJORS = [
+      { code: 'ACCT', name: 'المحاسبة', min: 82 },
+      { code: 'MIS', name: 'نظم المعلومات الإدارية', min: 82 },
+      { code: 'AS', name: 'العلوم الاكتوارية', min: 82.1 },
+      { code: 'PHYS', name: 'الفيزياء', min: 82.1 },
+      { code: 'ESE', name: 'العلوم والهندسة البيئية', min: 82.15 },
+      { code: 'ITD', name: 'التصميم المتكامل', min: 82.15 },
+      { code: 'FIN', name: 'الإدارة المالية', min: 82.25 },
+      { code: 'GEOP', name: 'الجيوفيزياء', min: 82.3 },
+      { code: 'CHEM', name: 'الكيمياء', min: 82.35 },
+      { code: 'HRM', name: 'إدارة الموارد البشرية', min: 82.35 },
+      { code: 'MKT', name: 'التسويق', min: 82.45 },
+      { code: 'CE', name: 'الهندسة المدنية', min: 82.6 },
+      { code: 'CS', name: 'علوم الحاسب', min: 82.7 },
+      { code: 'MATH', name: 'الرياضيات', min: 82.7 },
+      { code: 'SSC', name: 'المدن الذكية والمستدامة', min: 82.8 },
+      { code: 'DSE', name: 'علوم البيانات والهندسة', min: 82.8 },
+      { code: 'MSE', name: 'علوم وهندسة المواد', min: 82.9 },
+      { code: 'SDI', name: 'تصميم أنظمة الموصلات والهندسة', min: 82.95 },
+      { code: 'COE', name: 'هندسة الحاسب', min: 83 },
+      { code: 'ARE', name: 'الهندسة المعمارية', min: 83.25 },
+      { code: 'BIOE', name: 'الهندسة الحيوية', min: 83.25 },
+      { code: 'CIE', name: 'هندسة التحكم والقياس', min: 83.7 },
+      { code: 'GEOL', name: 'الجيولوجيا', min: 83.8 },
+      { code: 'MINE', name: 'علوم وهندسة التعدين', min: 83.95 },
+      { code: 'SWE', name: 'هندسة البرمجيات', min: 84 },
+      { code: 'EEPH', name: 'الهندسة الكهربائية والفيزياء', min: 84.1 },
+      { code: 'CHE', name: 'الهندسة الكيميائية', min: 84.35 },
+      { code: 'AISC', name: 'الذكاء الاصطناعي والأمن السيبراني', min: 84.5 },
+      { code: 'ISE', name: 'الهندسة الصناعية والنظم', min: 84.7 },
+      { code: 'ME', name: 'الهندسة الميكانيكية', min: 85.45 },
+      { code: 'AE', name: 'هندسة الطيران والفضاء', min: 85.5 },
+      { code: 'EE', name: 'الهندسة الكهربائية', min: 85.5 },
+      { code: 'PETE', name: 'هندسة البترول', min: 86.25 },
+      { code: 'BIOE-PM', name: 'الهندسة الحيوية (ما قبل الطب)', min: 86.5 }
+    ];
+
+    const WEIGHTED_STORAGE_KEY = 'nabthati_weighted_state_v1';
+    const wState = {
+      mode: 'total', // 'total' | 'sections'
+      qudurat: '',
+      tahsiliTotal: '',
+      sci: '',
+      skills: '',
+      globalBoost: 0, // 0 to 2
+      customBoosts: {}, // { code: number (0..2) }
+      search: '',
+      filter: 'all', // 'all' | 'qualified' | 'unqualified'
+      sort: 'asc' // 'asc' | 'desc' | 'alpha'
+    };
+
+    try {
+      const savedW = JSON.parse(localStorage.getItem(WEIGHTED_STORAGE_KEY) || 'null');
+      if (savedW && typeof savedW === 'object') {
+        if (savedW.mode === 'sections' || savedW.mode === 'total') wState.mode = savedW.mode;
+        if (savedW.qudurat !== undefined) wState.qudurat = String(savedW.qudurat);
+        if (savedW.tahsiliTotal !== undefined) wState.tahsiliTotal = String(savedW.tahsiliTotal);
+        if (savedW.sci !== undefined) wState.sci = String(savedW.sci);
+        if (savedW.skills !== undefined) wState.skills = String(savedW.skills);
+        if (Number.isFinite(Number(savedW.globalBoost))) wState.globalBoost = clamp(Number(savedW.globalBoost), 0, 2);
+        if (savedW.customBoosts && typeof savedW.customBoosts === 'object') wState.customBoosts = savedW.customBoosts;
+      }
+    } catch {}
+
+    function saveWeightedState() {
+      try {
+        localStorage.setItem(WEIGHTED_STORAGE_KEY, JSON.stringify({
+          mode: wState.mode,
+          qudurat: wState.qudurat,
+          tahsiliTotal: wState.tahsiliTotal,
+          sci: wState.sci,
+          skills: wState.skills,
+          globalBoost: wState.globalBoost,
+          customBoosts: wState.customBoosts
+        }));
+      } catch {}
+    }
+
+    const wEl = {
+      modeTotalBtn: document.getElementById('wModeTotalBtn'),
+      modeSectionsBtn: document.getElementById('wModeSectionsBtn'),
+      totalFields: document.getElementById('wTotalFields'),
+      sectionFields: document.getElementById('wSectionFields'),
+      quduratInput: document.getElementById('wQuduratInput'),
+      tahsiliTotalInput: document.getElementById('wTahsiliTotalInput'),
+      sciInput: document.getElementById('wSciInput'),
+      skillsInput: document.getElementById('wSkillsInput'),
+      condNote: document.getElementById('kfupmConditionNote'),
+      condText: document.getElementById('kfupmConditionText'),
+      scoreDisplay: document.getElementById('wTotalScoreDisplay'),
+      scoreRing: document.getElementById('wScoreRing'),
+      qualCountText: document.getElementById('wQualifiedCountText'),
+      qualHint: document.getElementById('wQualifiedHint'),
+      breakQudurat: document.getElementById('wBreakQudurat'),
+      breakSectionsRow: document.getElementById('wBreakSectionsRow'),
+      breakDerivedTahsili: document.getElementById('wBreakDerivedTahsili'),
+      breakTahsili: document.getElementById('wBreakTahsili'),
+      breakFinal: document.getElementById('wBreakFinal'),
+      globalBoostRange: document.getElementById('wGlobalBoostRange'),
+      globalBoostBadge: document.getElementById('wGlobalBoostBadge'),
+      resetCustomBoostsBtn: document.getElementById('wResetCustomBoostsBtn'),
+      majorsShowingBadge: document.getElementById('wMajorsShowingBadge'),
+      searchInput: document.getElementById('wSearchInput'),
+      sortSelect: document.getElementById('wSortSelect'),
+      majorsGrid: document.getElementById('wMajorsGrid')
+    };
+
+    function getMajorEffectiveBoost(code) {
+      if (Object.prototype.hasOwnProperty.call(wState.customBoosts, code)) {
+        return clamp(Number(wState.customBoosts[code]) || 0, 0, 2);
+      }
+      return wState.globalBoost;
+    }
+
+    function computeWeightedScore() {
+      const qVal = wState.qudurat !== '' ? parseFloat(wState.qudurat) : NaN;
+      if (!Number.isFinite(qVal) || qVal < 0 || qVal > 100) return null;
+
+      let tahsiliScore = NaN;
+      if (wState.mode === 'total') {
+        tahsiliScore = wState.tahsiliTotal !== '' ? parseFloat(wState.tahsiliTotal) : NaN;
+        if (!Number.isFinite(tahsiliScore) || tahsiliScore < 0 || tahsiliScore > 1000) return null;
+      } else {
+        const sVal = wState.sci !== '' ? parseFloat(wState.sci) : NaN;
+        const kVal = wState.skills !== '' ? parseFloat(wState.skills) : NaN;
+        if (!Number.isFinite(sVal) || !Number.isFinite(kVal) || sVal < 0 || sVal > 1000 || kVal < 0 || kVal > 1000) return null;
+        tahsiliScore = 0.75 * sVal + 0.25 * kVal;
+      }
+
+      const qPart = qVal / 2;
+      const tPart = tahsiliScore / 20;
+      const total = qPart + tPart;
+      return {
+        qVal,
+        tahsiliScore,
+        qPart,
+        tPart,
+        total
+      };
+    }
+
+    function syncWeightedInputsUI() {
+      wEl.quduratInput.value = wState.qudurat;
+      wEl.tahsiliTotalInput.value = wState.tahsiliTotal;
+      wEl.sciInput.value = wState.sci;
+      wEl.skillsInput.value = wState.skills;
+
+      const isTotal = wState.mode === 'total';
+      wEl.totalFields.classList.toggle('hidden', !isTotal);
+      wEl.sectionFields.classList.toggle('hidden', isTotal);
+
+      wEl.modeTotalBtn.className = isTotal
+        ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-emerald-700 shadow-sm transition cursor-pointer'
+        : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      wEl.modeSectionsBtn.className = !isTotal
+        ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-emerald-700 shadow-sm transition cursor-pointer'
+        : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+
+      wEl.globalBoostRange.value = String(wState.globalBoost);
+      wEl.globalBoostBadge.textContent = `+${wState.globalBoost.toFixed(2)}%`;
+
+      document.querySelectorAll('.w-boost-btn').forEach((b) => {
+        const val = parseFloat(b.dataset.wBoost);
+        const active = Math.abs(val - wState.globalBoost) < 0.001;
+        b.className = active
+          ? 'w-boost-btn px-3.5 py-2 rounded-full text-xs font-extrabold bg-emerald-600 text-white shadow-sm transition cursor-pointer'
+          : 'w-boost-btn px-3.5 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
+      });
+
+      const hasCustom = Object.keys(wState.customBoosts).length > 0;
+      wEl.resetCustomBoostsBtn.classList.toggle('hidden', !hasCustom);
+
+      document.querySelectorAll('.w-filter-btn').forEach((b) => {
+        const active = b.dataset.wFilter === wState.filter;
+        b.className = active
+          ? 'w-filter-btn px-4 py-1.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white shadow-sm transition cursor-pointer'
+          : 'w-filter-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-emerald-400 transition cursor-pointer';
+      });
+    }
+
+    function renderWeightedAll() {
+      syncWeightedInputsUI();
+      saveWeightedState();
+
+      const res = computeWeightedScore();
+      const ringCirc = 263.89;
+
+      // تنبيه شرط القدرات >= 85
+      if (res && res.qVal < 85) {
+        wEl.condNote.className = 'rounded-2xl bg-rose-50 border border-rose-300 px-4 py-3 text-xs font-bold text-rose-900 flex items-start gap-2.5';
+        wEl.condText.innerHTML = 'تنبيه مهم: درجة القدرات المدخلة أقل من <strong>85</strong> — تشترط جامعة البترول تحقيق <strong>85 فأعلى</strong> في القدرات و<strong>55 فأعلى</strong> في ستيب (STEP) للتقديم.';
+      } else {
+        wEl.condNote.className = 'rounded-2xl bg-amber-50 border border-amber-200/80 px-4 py-3 text-xs font-bold text-amber-900 flex items-start gap-2.5';
+        wEl.condText.innerHTML = 'تذكير: للتقديم على الجامعة يجب تحقيق درجة <strong>85 فأعلى</strong> في القدرات، و<strong>55 فأعلى</strong> في اختبار ستيب (STEP).';
+      }
+
+      // حساب عدد التخصصات المؤهل لها
+      let qualifiedCount = 0;
+      if (res) {
+        KFUPM_MAJORS.forEach((m) => {
+          const effMin = m.min + getMajorEffectiveBoost(m.code);
+          if (res.total + 1e-9 >= effMin) qualifiedCount++;
+        });
+      }
+
+      if (res) {
+        wEl.scoreDisplay.textContent = res.total.toFixed(2);
+        const pct = clamp(res.total / 100, 0, 1);
+        wEl.scoreRing.style.strokeDashoffset = String(ringCirc * (1 - pct));
+        wEl.qualCountText.textContent = `مؤهل لـ ${qualifiedCount} من ${KFUPM_MAJORS.length} تخصصاً`;
+        wEl.qualHint.textContent = qualifiedCount === KFUPM_MAJORS.length
+          ? 'ما شاء الله! موزونتك تتجاوز الحد الأدنى لكل التخصصات، اختر ما يناسب ميولك.'
+          : qualifiedCount > 0
+            ? 'ممتاز! يمكنك تجربة رفع الموزونات (+1% أو +2%) للاطمئنان لفرص قبولك.'
+            : 'تحتاج لرفع درجتك قليلاً لتحقيق الحد الأدنى للتخصصات الموضحة.';
+
+        wEl.breakQudurat.textContent = res.qPart.toFixed(2);
+        wEl.breakTahsili.textContent = res.tPart.toFixed(2);
+        wEl.breakFinal.textContent = `${res.total.toFixed(2)} / 100`;
+        if (wState.mode === 'sections') {
+          wEl.breakSectionsRow.classList.remove('hidden');
+          wEl.breakDerivedTahsili.textContent = `${res.tahsiliScore.toFixed(1)} / 1000`;
+        } else {
+          wEl.breakSectionsRow.classList.add('hidden');
+        }
+      } else {
+        wEl.scoreDisplay.textContent = '--';
+        wEl.scoreRing.style.strokeDashoffset = String(ringCirc);
+        wEl.qualCountText.textContent = 'أدخل درجاتك لحساب التأهّل';
+        wEl.qualHint.textContent = 'ستظهر لك التخصصات التي تؤهلك لها موزونتك مباشرةً بالأسفل.';
+        wEl.breakQudurat.textContent = '--';
+        wEl.breakTahsili.textContent = '--';
+        wEl.breakFinal.textContent = '--';
+        wEl.breakSectionsRow.classList.add('hidden');
+      }
+
+      // تصفية وترتيب التخصصات
+      const q = (wState.search || '').trim().toLowerCase();
+      let list = KFUPM_MAJORS.map((m) => {
+        const boost = getMajorEffectiveBoost(m.code);
+        const isCustom = Object.prototype.hasOwnProperty.call(wState.customBoosts, m.code);
+        const effMin = Math.round((m.min + boost) * 100) / 100;
+        const qualified = res ? (res.total + 1e-9 >= effMin) : null;
+        const diff = res ? (res.total - effMin) : null;
+        return { ...m, boost, isCustom, effMin, qualified, diff };
+      });
+
+      if (q) {
+        list = list.filter((m) => m.name.toLowerCase().includes(q) || m.code.toLowerCase().includes(q));
+      }
+      if (wState.filter === 'qualified' && res) {
+        list = list.filter((m) => m.qualified);
+      } else if (wState.filter === 'unqualified' && res) {
+        list = list.filter((m) => !m.qualified);
+      }
+
+      if (wState.sort === 'asc') list.sort((a, b) => a.effMin - b.effMin);
+      else if (wState.sort === 'desc') list.sort((a, b) => b.effMin - a.effMin);
+      else list.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+
+      wEl.majorsShowingBadge.textContent = `${list.length} تخصص`;
+      wEl.majorsGrid.innerHTML = '';
+
+      if (list.length === 0) {
+        wEl.majorsGrid.innerHTML = '<div class="col-span-full bento-card p-6 text-center text-sm font-bold text-slate-500">لا توجد تخصصات مطابقة لخيارات البحث أو التصفية الحالية.</div>';
+        return;
+      }
+
+      list.forEach((m) => {
+        const card = document.createElement('div');
+        let borderCls = 'border-slate-200/80';
+        if (m.qualified === true) borderCls = 'border-emerald-300/90';
+        else if (m.qualified === false) borderCls = 'border-rose-200/80';
+
+        card.className = `bento-card p-4 sm:p-5 flex flex-col justify-between gap-3.5 border ${borderCls}`;
+
+        let statusBadge = '<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-[11px] font-bold">أدخل درجاتك</span>';
+        if (m.qualified === true) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-extrabold">مؤهل ✓ (<bdi dir="ltr">+${m.diff.toFixed(2)}</bdi>)</span>`;
+        } else if (m.qualified === false) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80 text-[11px] font-extrabold">ينقصك <bdi dir="ltr">${Math.abs(m.diff).toFixed(2)}</bdi></span>`;
+        }
+
+        const boostTag = m.boost > 0
+          ? `<span class="px-2 py-0.5 rounded-full ${m.isCustom ? 'bg-amber-100 text-amber-800 border border-amber-300/70' : 'bg-teal-50 text-teal-700 border border-teal-200/70'} text-[10px] font-extrabold" dir="ltr">+${m.boost.toFixed(2).replace(/\.00$/, '')}%</span>`
+          : '';
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-black tracking-wide shrink-0" dir="ltr">${m.code}</span>
+              <div>
+                <h4 class="text-sm sm:text-base font-black text-slate-900 leading-snug">${m.name}</h4>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1 text-xs font-bold text-slate-500">
+                  <span>الموزونة المطلوبة: <strong class="text-slate-900" dir="ltr">${m.effMin.toFixed(2).replace(/\.00$/, '')}</strong></span>
+                  ${m.boost > 0 ? `<span class="text-[11px] text-slate-400" dir="ltr">(2026: ${m.min})</span>` : ''}
+                  ${boostTag}
+                </div>
+              </div>
+            </div>
+            <div class="shrink-0">${statusBadge}</div>
+          </div>
+
+          <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-slate-500">رفع احتياطي للتخصص:</span>
+            <div class="inline-flex items-center gap-1 bg-slate-100 p-0.5 rounded-full border border-slate-200/80">
+              <button type="button" data-major-step="${m.code}" data-delta="-0.5" class="w-7 h-7 rounded-full hover:bg-white text-slate-700 font-black transition cursor-pointer flex items-center justify-center" title="تقليل 0.5%">−</button>
+              <span class="px-2 font-extrabold text-slate-800 text-[11px]" dir="ltr">+${m.boost.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1')}%</span>
+              <button type="button" data-major-step="${m.code}" data-delta="0.5" class="w-7 h-7 rounded-full hover:bg-white text-emerald-700 font-black transition cursor-pointer flex items-center justify-center" title="رفع 0.5%">+</button>
+            </div>
+          </div>
+        `;
+
+        card.querySelectorAll('[data-major-step]').forEach((stepBtn) => {
+          stepBtn.addEventListener('click', () => {
+            const code = stepBtn.dataset.majorStep;
+            const delta = parseFloat(stepBtn.dataset.delta);
+            const cur = getMajorEffectiveBoost(code);
+            const next = Math.round(clamp(cur + delta, 0, 2) * 100) / 100;
+            if (Math.abs(next - wState.globalBoost) < 0.001) {
+              delete wState.customBoosts[code];
+            } else {
+              wState.customBoosts[code] = next;
+            }
+            renderWeightedAll();
+          });
+        });
+
+        wEl.majorsGrid.appendChild(card);
+      });
+    }
+
+    // مستمعات أحداث خانة الموزونات
+    wEl.modeTotalBtn.addEventListener('click', () => { wState.mode = 'total'; renderWeightedAll(); });
+    wEl.modeSectionsBtn.addEventListener('click', () => { wState.mode = 'sections'; renderWeightedAll(); });
+
+    wEl.quduratInput.addEventListener('input', (e) => { wState.qudurat = e.target.value; renderWeightedAll(); });
+    wEl.tahsiliTotalInput.addEventListener('input', (e) => { wState.tahsiliTotal = e.target.value; renderWeightedAll(); });
+    wEl.sciInput.addEventListener('input', (e) => { wState.sci = e.target.value; renderWeightedAll(); });
+    wEl.skillsInput.addEventListener('input', (e) => { wState.skills = e.target.value; renderWeightedAll(); });
+
+    document.querySelectorAll('[data-w-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const inp = document.getElementById(btn.dataset.wStep);
+        if (!inp) return;
+        const delta = parseFloat(btn.dataset.delta) || 0;
+        const max = parseFloat(inp.max) || 1000;
+        const cur = parseFloat(inp.value);
+        const base = Number.isFinite(cur) ? cur : (max === 100 ? 90 : 750);
+        const next = clamp(Math.round((base + delta) * 10) / 10, 0, max);
+        inp.value = String(next);
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    });
+
+    document.getElementById('calcWeightedBtn').addEventListener('click', () => {
+      renderWeightedAll();
+      wEl.majorsGrid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    document.getElementById('resetWeightedBtn').addEventListener('click', () => {
+      wState.qudurat = '';
+      wState.tahsiliTotal = '';
+      wState.sci = '';
+      wState.skills = '';
+      renderWeightedAll();
+    });
+
+    document.getElementById('importFromCalcBtn').addEventListener('click', () => {
+      const mid = computeCalcScenario(state, 0.5);
+      wState.tahsiliTotal = String(mid.totalScore);
+      wState.sci = String(mid.sciScore);
+      wState.skills = String(mid.skillsScore);
+      renderWeightedAll();
+    });
+
+    document.querySelectorAll('.w-boost-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        wState.globalBoost = clamp(parseFloat(btn.dataset.wBoost) || 0, 0, 2);
+        renderWeightedAll();
+      });
+    });
+
+    wEl.globalBoostRange.addEventListener('input', (e) => {
+      wState.globalBoost = clamp(parseFloat(e.target.value) || 0, 0, 2);
+      renderWeightedAll();
+    });
+
+    wEl.resetCustomBoostsBtn.addEventListener('click', () => {
+      wState.customBoosts = {};
+      renderWeightedAll();
+    });
+
+    wEl.searchInput.addEventListener('input', (e) => {
+      wState.search = e.target.value;
+      renderWeightedAll();
+    });
+
+    wEl.sortSelect.addEventListener('change', (e) => {
+      wState.sort = e.target.value;
+      renderWeightedAll();
+    });
+
+    document.querySelectorAll('.w-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        wState.filter = btn.dataset.wFilter;
+        renderWeightedAll();
+      });
+    });
+
+    renderWeightedAll();
 
     window.__nabthatiReady = true;
   </script>

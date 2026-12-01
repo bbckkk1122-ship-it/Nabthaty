@@ -3633,32 +3633,7 @@
     }
     renderVolunteers();
 
-    // ==================== التوجيه بالهاش والتهيئة الأولية ====================
-    function applyHashRoute() {
-      const h = (window.location.hash || '').toLowerCase();
-      if (h === '#calc') switchTab('calc', false);
-      else if (h === '#mock' || h === '#mocks') switchTab('mocks', false);
-      else if (h === '#physics') switchTab('physics', false);
-      else if (h === '#formulas') switchTab('formulas', false);
-      else if (h === '#weighted' || h === '#mawzoonah' || h === '#majors') switchTab('weighted', false);
-      else switchTab('home', false);
-    }
-    window.addEventListener('hashchange', applyHashRoute);
-    window.addEventListener('online', () => { flushPendingPosts(); fetchGlobalStats(); });
-    window.addEventListener('load', () => {
-      updatePresetStyles();
-      updateSdStyles();
-      setCap(state.maxCap);
-      renderMocksGrid();
-      applyHashRoute();
-      flushPendingPosts();
-      fetchGlobalStats();
-    });
-    updatePresetStyles();
-    updateSdStyles();
-    setCap(state.maxCap);
-    renderMocksGrid();
-    applyHashRoute();
+
 
 
 
@@ -4321,6 +4296,33 @@
     });
 
     renderWeightedAll();
+
+    // ==================== التوجيه بالهاش والتهيئة الأولية ====================
+    function applyHashRoute() {
+      const h = (window.location.hash || '').toLowerCase();
+      if (h === '#calc') switchTab('calc', false);
+      else if (h === '#mock' || h === '#mocks') switchTab('mocks', false);
+      else if (h === '#physics') switchTab('physics', false);
+      else if (h === '#formulas') switchTab('formulas', false);
+      else if (h === '#weighted' || h === '#mawzoonah' || h === '#majors') switchTab('weighted', false);
+      else switchTab('home', false);
+    }
+    window.addEventListener('hashchange', applyHashRoute);
+    window.addEventListener('online', () => { flushPendingPosts(); fetchGlobalStats(); });
+    window.addEventListener('load', () => {
+      updatePresetStyles();
+      updateSdStyles();
+      setCap(state.maxCap);
+      renderMocksGrid();
+      applyHashRoute();
+      flushPendingPosts();
+      fetchGlobalStats();
+    });
+    updatePresetStyles();
+    updateSdStyles();
+    setCap(state.maxCap);
+    renderMocksGrid();
+    applyHashRoute();
 
     window.__nabthatiReady = true;
   </script>

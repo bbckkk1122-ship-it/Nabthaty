@@ -210,6 +210,7 @@
     html.dark .bg-indigo-50 { background-color: rgba(49, 46, 129, 0.35) !important; border-color: rgba(99, 102, 241, 0.35) !important; }
     html.dark .bg-sky-50 { background-color: rgba(12, 74, 110, 0.35) !important; border-color: rgba(14, 165, 233, 0.35) !important; }
     html.dark .bg-amber-50 { background-color: rgba(120, 53, 15, 0.35) !important; border-color: rgba(245, 158, 11, 0.4) !important; color: #fde68a !important; }
+    html.dark .bg-amber-300, html.dark .bg-amber-400 { color: #0f172a !important; }
     html.dark .bg-rose-50 { background-color: rgba(136, 19, 55, 0.35) !important; color: #fda4af !important; }
     /* الحفاظ على وضوح الرسومات والجداول في الوضع الليلي */
     html.dark #examQuestionSvg svg,
@@ -1363,7 +1364,7 @@
               <h3 class="text-base font-extrabold text-slate-900">رفع موزونة التخصصات المتوقعة (+0% إلى +2%)</h3>
             </div>
             <p class="text-xs text-slate-500 font-medium">
-              ارفع موزونات جميع التخصصات دفعة واحدة (من نسبة إلى نسبتين) لحساب حساب أي ارتفاع محتمل هذا العام، أو عدّل كل تخصص بشكل مستقل من بطاقته.
+              ارفع موزونات جميع التخصصات دفعة واحدة (من نسبة إلى نسبتين) لحساب أي ارتفاع محتمل هذا العام، أو عدّل كل تخصص بشكل مستقل من بطاقته.
             </p>
           </div>
           <div class="flex items-center gap-2">
@@ -1410,7 +1411,7 @@
           <button type="button" data-w-filter="unqualified" class="w-filter-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-rose-400 transition cursor-pointer">غير المؤهل لها</button>
         </div>
 
-        <div class="rounded-2xl bg-amber-50/80 border border-amber-200/70 px-4 py-2.5 text-xs font-bold text-amber-900">
+        <div class="rounded-2xl bg-amber-50 border border-amber-200/70 px-4 py-2.5 text-xs font-bold text-amber-900">
           ℹ️ تحذير: الحدود الموضحة تقريبية للعام 2026 وليست مرجعاً رسمياً، والقبول النهائي يعود لجامعة الملك فهد للبترول والمعادن.
         </div>
 
@@ -4167,10 +4168,29 @@
         card.className = `bento-card p-4 sm:p-5 flex flex-col justify-between gap-3.5 border ${borderCls}`;
 
         let statusBadge = '<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-[11px] font-bold">أدخل درجاتك</span>';
+        let reqTahsiliRow = '';
         if (m.qualified === true) {
-          statusBadge = `<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-extrabold">مؤهل ✓ (<bdi dir="ltr">+${m.diff.toFixed(2)}</bdi>)</span>`;
+          statusBadge = `<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 text-[11px] font-extrabold">مؤهل ✓ (<bdi dir="ltr">+${m.diff.toFixed(2)}</bdi>)</span>`;
         } else if (m.qualified === false) {
-          statusBadge = `<span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80 text-[11px] font-extrabold">ينقصك <bdi dir="ltr">${Math.abs(m.diff).toFixed(2)}</bdi></span>`;
+          statusBadge = `<span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 dark:text-rose-300 border border-rose-200/80 text-[11px] font-extrabold">غير مؤهل (<bdi dir="ltr">-${Math.abs(m.diff).toFixed(2)}</bdi>)</span>`;
+          const reqRaw = 20 * (m.effMin - res.qPart);
+          const reqTahsili = Math.ceil(reqRaw - 1e-9);
+          if (reqTahsili > 1000) {
+            reqTahsiliRow = `
+              <div class="rounded-xl bg-rose-50 border border-rose-200/70 px-3 py-2 text-[11px] sm:text-xs font-extrabold text-rose-700 dark:text-rose-300 flex items-center justify-between gap-2">
+                <span>🎯 درجة المبكر المطلوبة:</span>
+                <span>أكثر من <bdi dir="ltr">1000</bdi> (تحتاج رفع القدرات)</span>
+              </div>
+            `;
+          } else {
+            const extraNeeded = Math.max(1, Math.ceil(reqTahsili - res.tahsiliScore - 1e-9));
+            reqTahsiliRow = `
+              <div class="rounded-xl bg-amber-50 border border-amber-200/70 px-3 py-2 text-[11px] sm:text-xs font-extrabold text-amber-900 flex items-center justify-between gap-2">
+                <span>🎯 درجة المبكر المطلوبة للتأهّل:</span>
+                <span dir="ltr" class="font-black">${reqTahsili} / 1000 <span class="font-bold opacity-80">(+${extraNeeded})</span></span>
+              </div>
+            `;
+          }
         }
 
         const boostTag = m.boost > 0
@@ -4192,7 +4212,7 @@
             </div>
             <div class="shrink-0">${statusBadge}</div>
           </div>
-
+          ${reqTahsiliRow}
           <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
             <span class="font-bold text-slate-500">رفع احتياطي للتخصص:</span>
             <div class="inline-flex items-center gap-1 bg-slate-100 p-0.5 rounded-full border border-slate-200/80">

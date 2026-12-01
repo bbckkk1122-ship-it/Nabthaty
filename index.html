@@ -787,7 +787,7 @@
         <div class="mt-3 pt-3 border-t border-slate-100 space-y-2 leading-relaxed">
           <p><strong>• الانحراف المعياري:</strong> يقيس مدى تقارب درجات الطلاب؛ كلما كان صغيراً ("انحراف قوي") كان الطلاب متقاربين جداً حول المتوسط، فيُحدث كل سؤال زائد أو ناقص فرقاً أكبر في ترتيبك؛ وكلما كان كبيراً ("انحراف ضعيف") كانت الدرجات أكثر تشتتاً فيقلّ أثر السؤال الواحد.</p>
           <p><strong>• معيار (Z):</strong> يوضح كم تبعد درجتك عن متوسط بقية المختبرين (كلما زاد الرقم الموجب كنت ضمن نسبة أعلى من الطلاب).</p>
-          <p><strong>• هذه الحاسبة تقدير وليست نتيجة رسمية:</strong> تحوّل عدد أخطائك إلى درجة بافتراض أن درجات الطلاب تتوزع توزيعاً طبيعياً متوسطه 650 وكل انحراف معياري 100 درجة، وبوزن 75% للقسم العلمي و25% لقسم المهارات. هذه افتراضات الموقع وليست أرقاماً منشورة من «قياس».</p>
+          <p><strong>• هذه الحاسبة تقدير وليست نتيجة رسمية:</strong> تحوّل عدد أخطائك إلى درجة تقديرية باستخدام نموذج التوزيع الطبيعي وبوزن 75% للقسم العلمي و25% لقسم المهارات. هذه تقديرات خاصة بالمنصة وليست أرقاماً منشورة من «قياس».</p>
           <p><strong>• الأسئلة المشكوك فيها:</strong> تظهر ثلاث حالات: المتفائل (كلها صح)، والمتوقع (نصفها صح)، وأسوأ احتمال (كلها خطأ).</p>
           <p><strong>• الفرق بين الحاسبة والمحاكيات:</strong> الحاسبة تعتمد على متوسط أخطاء الطلاب الذي تحدده أنت، أما المحاكيات فتزن كل سؤال حسب صعوبته الفعلية، لذا قد تختلف الدرجتان قليلاً لنفس عدد الأخطاء.</p>
         </div>
@@ -1469,24 +1469,25 @@
   </footer>
 
   <script type="module">
-    import {
-      TOTAL_SKILLS,
-      TOTAL_SCI,
-      SD_CONFIG,
-      DEFAULT_STATE,
-      normalCDF,
-      clamp,
-      calculateScenario
-    } from './calc.js?v=4';
-    import {
-      calculateIRTResult,
-      getCalibrationStatus
-    } from './irt.js?v=4';
+    const TOTAL_SCI = 88;
+    const TOTAL_SKILLS = 22;
+    const VALID_SD_MODES = ['weak', 'medium', 'strong', 'mock'];
+    const DEFAULT_STATE = {
+      skillsConfirmed: 0,
+      skillsUncertain: 0,
+      sciConfirmed: 0,
+      sciUncertain: 0,
+      avgMistakes: 25,
+      sdMode: 'medium',
+      maxCap: 1000
+    };
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-    const APP_VERSION = '10';
+
+    const APP_VERSION = '12';
     const MIN_VALID_DURATION_SECONDS = 600;
     const F2_GOAL_ATTEMPTS = 300;
-    const STATS_API_URL = 'https://script.google.com/macros/s/AKfycbw2UnUkxaZ4lYMmas_KM0_1bhIHFYw05NjpnyJOD6Do1s8WeU-hVXbFSLq9_O2GVxt0/exec';
+    const STATS_API_URL = 'https://script.google.com/macros/s/AKfycbzH1QhH3BS_GunUWUCSzIiFLSLQltYC_E5XsGyiP03w2AwBArX5aQ-qbzRs6sFuxjA6/exec';
 
     // ==================== الوضع الليلي (Dark Mode) ====================
     const darkModeBtn = document.getElementById('darkModeBtn');
@@ -1664,8 +1665,7 @@
       // 2. توقع الدرجة الحالي من الحاسبة
       const scorePreview = document.getElementById('homeScorePreview');
       if (scorePreview) {
-        const mid = computeCalcScenario(state, 0.5);
-        scorePreview.textContent = mid.totalScore;
+        scorePreview.textContent = (lastCalcResult && lastCalcResult.mid) ? lastCalcResult.mid.totalScore : '...';
       }
 
       // 3. إحصائيات المحاكي وهدف الفترة الثانية
@@ -1717,14 +1717,18 @@
       copyWithFeedback(e.currentTarget, text, 'شارك المنصة لدعم الإطلاق 📢');
     });
 
-    // ==================== منطق الحاسبة ====================
+    // ==================== منطق الحاسبة (معالجة آمنة على السيرفر) ====================
     const AVG_MIN = 22;
     const AVG_MAX = 29;
     const AVG_DEFAULT = 25;
-    const MOCK_SD = { sci: 10.77, skills: 2.41, visualSpread: 1.0 };
 
     const state = { ...DEFAULT_STATE, avgMistakes: AVG_DEFAULT };
     const CALC_STATE_KEY = 'nabthati_calc_state_v1';
+    const calcCache = new Map();
+    let calcDebounceTimer = null;
+    let calcReqSeq = 0;
+    let lastCalcResult = null;
+
     function loadCalcState() {
       try {
         const raw = JSON.parse(localStorage.getItem(CALC_STATE_KEY) || 'null');
@@ -1735,27 +1739,34 @@
         state.skillsConfirmed = num(raw.skillsConfirmed, 0, TOTAL_SKILLS, 0);
         state.skillsUncertain = num(raw.skillsUncertain, 0, TOTAL_SKILLS - state.skillsConfirmed, 0);
         state.avgMistakes = num(raw.avgMistakes, AVG_MIN, AVG_MAX, AVG_DEFAULT);
-        if (SD_CONFIG[raw.sdMode] || raw.sdMode === 'mock') state.sdMode = raw.sdMode;
+        if (VALID_SD_MODES.includes(raw.sdMode)) state.sdMode = raw.sdMode;
         if (raw.maxCap === 950 || raw.maxCap === 1000) state.maxCap = raw.maxCap;
       } catch {}
     }
 
-    function computeCalcScenario(st, uncertainWeight) {
-      if (st.sdMode !== 'mock') return calculateScenario(st, uncertainWeight);
-      const userSciMistakes = st.sciConfirmed + st.sciUncertain * uncertainWeight;
-      const userSkillsMistakes = st.skillsConfirmed + st.skillsUncertain * uncertainWeight;
-      const userSciCorrect = TOTAL_SCI - userSciMistakes;
-      const userSkillsCorrect = TOTAL_SKILLS - userSkillsMistakes;
-      const totalCorrect = userSciCorrect + userSkillsCorrect;
-      const meanSciCorrect = TOTAL_SCI - (st.avgMistakes * (TOTAL_SCI / 110));
-      const meanSkillsCorrect = TOTAL_SKILLS - (st.avgMistakes * (TOTAL_SKILLS / 110));
-      const zSci = (userSciCorrect - meanSciCorrect) / MOCK_SD.sci;
-      const zSkills = (userSkillsCorrect - meanSkillsCorrect) / MOCK_SD.skills;
-      const zWeighted = 0.75 * zSci + 0.25 * zSkills;
-      const sciScore = clamp(Math.round(650 + 100 * zSci), 0, st.maxCap);
-      const skillsScore = clamp(Math.round(650 + 100 * zSkills), 0, st.maxCap);
-      const totalScore = clamp(Math.round(0.75 * sciScore + 0.25 * skillsScore), 0, st.maxCap);
-      return { totalScore, sciScore, skillsScore, userSciCorrect, userSkillsCorrect, totalCorrect, zWeighted };
+    function getCalcKey(st) {
+      return `${st.sciConfirmed}|${st.sciUncertain}|${st.skillsConfirmed}|${st.skillsUncertain}|${st.avgMistakes}|${st.sdMode}|${st.maxCap}`;
+    }
+
+    async function fetchCalcFromServer(st) {
+      const key = getCalcKey(st);
+      if (calcCache.has(key)) return calcCache.get(key);
+      const qs = new URLSearchParams({
+        action: 'calc',
+        sciC: String(st.sciConfirmed),
+        sciU: String(st.sciUncertain),
+        skC: String(st.skillsConfirmed),
+        skU: String(st.skillsUncertain),
+        avg: String(st.avgMistakes),
+        sd: st.sdMode,
+        cap: String(st.maxCap)
+      });
+      const res = await fetchWithTimeout(`${STATS_API_URL}?${qs.toString()}`, {}, 9000);
+      if (!res.ok) throw new Error('Calc API error');
+      const data = await res.json();
+      if (!data || !data.ok || !data.mid) throw new Error('Invalid calc response');
+      calcCache.set(key, data);
+      return data;
     }
     function saveCalcState() {
       try { localStorage.setItem(CALC_STATE_KEY, JSON.stringify(state)); } catch {}
@@ -1833,7 +1844,34 @@
       }
     }
 
-    function updateAll() {
+    function applyCalcResult(data) {
+      lastCalcResult = data;
+      const { opt, mid, worst, percentileText, visualSpread, meanCorrectTotal } = data;
+
+      el.heroTotalScore.classList.remove('opacity-50');
+      el.heroTotalScore.textContent = mid.totalScore;
+      el.heroMaxCap.textContent = state.maxCap;
+      el.heroSciScore.textContent = mid.sciScore;
+      el.heroSciRaw.textContent = `${fmtNum(mid.userSciCorrect)} / ${TOTAL_SCI} صح`;
+      el.heroSkillsScore.textContent = mid.skillsScore;
+      el.heroSkillsRaw.textContent = `${fmtNum(mid.userSkillsCorrect)} / ${TOTAL_SKILLS} صح`;
+      el.heroZScore.textContent = `${mid.zWeighted >= 0 ? '+' : ''}${mid.zWeighted.toFixed(2)}σ`;
+      el.heroPercentileText.textContent = percentileText || '';
+
+      el.optTotal.textContent = opt.totalScore; el.optSci.textContent = opt.sciScore; el.optSkills.textContent = opt.skillsScore; el.optRaw.textContent = `${fmtNum(opt.totalCorrect)} / 110 صح`;
+      el.midTotal.textContent = mid.totalScore; el.midSci.textContent = mid.sciScore; el.midSkills.textContent = mid.skillsScore; el.midRaw.textContent = `${fmtNum(mid.totalCorrect)} / 110 صح`;
+      el.worstTotal.textContent = worst.totalScore; el.worstSci.textContent = worst.sciScore; el.worstSkills.textContent = worst.skillsScore; el.worstRaw.textContent = `${fmtNum(worst.totalCorrect)} / 110 صح`;
+      capLabels.forEach(lbl => lbl.textContent = state.maxCap);
+
+      const diff = mid.totalCorrect - meanCorrectTotal;
+      el.meanCorrectInfo.textContent = `${fmtNum(meanCorrectTotal)} / 110`;
+      el.userCorrectInfo.textContent = `${fmtNum(mid.totalCorrect)} / 110`;
+      el.diffCorrectInfo.textContent = `${diff >= 0 ? '+' : ''}${fmtNum(diff)} سؤالاً`;
+      drawBellCurve(mid.zWeighted, visualSpread || 1.0);
+      updateHomeDashboard();
+    }
+
+    function updateAll(immediate = false) {
       el.sciConfirmedRange.value = state.sciConfirmed; el.sciConfirmedNum.value = state.sciConfirmed;
       el.sciUncertainRange.value = state.sciUncertain; el.sciUncertainNum.value = state.sciUncertain;
       el.skillsConfirmedRange.value = state.skillsConfirmed; el.skillsConfirmedNum.value = state.skillsConfirmed;
@@ -1844,46 +1882,39 @@
 
       el.sciRemainingBadge.textContent = `${TOTAL_SCI - state.sciConfirmed - state.sciUncertain} مؤكدة صح`;
       el.skillsRemainingBadge.textContent = `${TOTAL_SKILLS - state.skillsConfirmed - state.skillsUncertain} مؤكدة صح`;
-
-      const opt = computeCalcScenario(state, 0);
-      const mid = computeCalcScenario(state, 0.5);
-      const worst = computeCalcScenario(state, 1);
-
-      el.heroTotalScore.textContent = mid.totalScore;
+      capLabels.forEach(lbl => lbl.textContent = state.maxCap);
       el.heroMaxCap.textContent = state.maxCap;
-      el.heroSciScore.textContent = mid.sciScore;
-      el.heroSciRaw.textContent = `${fmtNum(mid.userSciCorrect)} / ${TOTAL_SCI} صح`;
-      el.heroSkillsScore.textContent = mid.skillsScore;
-      el.heroSkillsRaw.textContent = `${fmtNum(mid.userSkillsCorrect)} / ${TOTAL_SKILLS} صح`;
+
       const hint = document.getElementById('scenarioHint');
       if (hint) hint.textContent = (state.sciUncertain + state.skillsUncertain === 0)
         ? 'أضف الأسئلة المشكوك فيها لترى المدى بين أفضل احتمال وأسوأ احتمال.'
         : '';
-      el.heroZScore.textContent = `${mid.zWeighted >= 0 ? '+' : ''}${mid.zWeighted.toFixed(2)}σ`;
 
-      const cdf = normalCDF(mid.zWeighted);
-      const topPercent = (1 - cdf) * 100;
-      el.heroPercentileText.textContent = topPercent < 0.1
-        ? 'موقعك التقديري: ضمن أعلى 0.1% من المختبرين (أداء استثنائي)'
-        : topPercent <= 50
-          ? `موقعك التقديري: ضمن أعلى ${topPercent.toFixed(1)}% من المختبرين`
-          : `موقعك التقديري: أعلى من ${(cdf * 100).toFixed(1)}% من المختبرين`;
+      const snapshot = { ...state };
+      const key = getCalcKey(snapshot);
+      if (calcCache.has(key)) {
+        clearTimeout(calcDebounceTimer);
+        applyCalcResult(calcCache.get(key));
+        return;
+      }
 
-      el.optTotal.textContent = opt.totalScore; el.optSci.textContent = opt.sciScore; el.optSkills.textContent = opt.skillsScore; el.optRaw.textContent = `${fmtNum(opt.totalCorrect)} / 110 صح`;
-      el.midTotal.textContent = mid.totalScore; el.midSci.textContent = mid.sciScore; el.midSkills.textContent = mid.skillsScore; el.midRaw.textContent = `${fmtNum(mid.totalCorrect)} / 110 صح`;
-      el.worstTotal.textContent = worst.totalScore; el.worstSci.textContent = worst.sciScore; el.worstSkills.textContent = worst.skillsScore; el.worstRaw.textContent = `${fmtNum(worst.totalCorrect)} / 110 صح`;
-      capLabels.forEach(lbl => lbl.textContent = state.maxCap);
-
-      const meanCorrectTotal = 110 - state.avgMistakes;
-      const diff = mid.totalCorrect - meanCorrectTotal;
-      el.meanCorrectInfo.textContent = `${fmtNum(meanCorrectTotal)} / 110`;
-      el.userCorrectInfo.textContent = `${fmtNum(mid.totalCorrect)} / 110`;
-      el.diffCorrectInfo.textContent = `${diff >= 0 ? '+' : ''}${fmtNum(diff)} سؤالاً`;
-      drawBellCurve(mid.zWeighted);
-      updateHomeDashboard();
+      el.heroTotalScore.classList.add('opacity-50');
+      clearTimeout(calcDebounceTimer);
+      const seq = ++calcReqSeq;
+      calcDebounceTimer = setTimeout(async () => {
+        try {
+          const data = await fetchCalcFromServer(snapshot);
+          if (seq !== calcReqSeq) return;
+          applyCalcResult(data);
+        } catch (err) {
+          if (seq !== calcReqSeq) return;
+          el.heroTotalScore.classList.remove('opacity-50');
+          el.heroPercentileText.textContent = 'تعذّر الاتصال بخادم الحساب — تحقق من الإنترنت وحاول مجدداً.';
+        }
+      }, immediate ? 0 : 250);
     }
 
-    function drawBellCurve(userZ) {
+    function drawBellCurve(userZ, visualSpread = 1.0) {
       const canvas = el.canvas, container = el.canvasContainer;
       const dpr = window.devicePixelRatio || 1;
       const width = container.clientWidth, height = container.clientHeight;
@@ -1895,7 +1926,7 @@
       const padLeft = 28, padRight = 28, padTop = 44, padBottom = 38;
       const plotW = width - padLeft - padRight, plotH = height - padTop - padBottom, baseY = height - padBottom;
       const minX = -3.8, maxX = 3.8;
-      const spread = state.sdMode === 'mock' ? MOCK_SD.visualSpread : (SD_CONFIG[state.sdMode] || SD_CONFIG.medium).visualSpread;
+      const spread = visualSpread || 1.0;
       const xToPx = (x) => padLeft + ((x - minX) / (maxX - minX)) * plotW;
       const pdf = (x) => Math.exp(-0.5 * Math.pow(x / spread, 2)) / spread;
       const maxPdf = pdf(0);
@@ -2009,12 +2040,12 @@
     presetBtns.forEach(btn => btn.addEventListener('click', () => { state.avgMistakes = parseInt(btn.dataset.preset, 10); updatePresetStyles(); updateAll(); }));
     sdBtns.forEach(btn => btn.addEventListener('click', () => { state.sdMode = btn.dataset.sd; updateSdStyles(); updateAll(); }));
 
-    function setCap(cap) {
+    function setCap(cap, immediate = false) {
       state.maxCap = cap;
       el.cap1000Btn.className = cap === 1000 ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm transition cursor-pointer' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
       el.cap950Btn.className = cap === 950 ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm transition cursor-pointer' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
       el.capDesc.textContent = cap === 1000 ? 'المقياس الرسمي الكامل (1000)' : 'سقف تحفظي مقلّص (950)';
-      updateAll();
+      updateAll(immediate);
     }
     el.cap1000Btn.addEventListener('click', () => setCap(1000));
     el.cap950Btn.addEventListener('click', () => setCap(950));
@@ -2701,50 +2732,95 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    const irtCache = new Map();
+    let irtReqSeq = 0;
+
+    function getIrtCacheKey(r, liveStats) {
+      const att = (liveStats && Number(liveStats.attempts)) || 0;
+      const sum = (liveStats && Number(liveStats.totalMistakesSum)) || 0;
+      return `${examState.mockId}|${r.answersBitstring || ''}|${att}|${sum}`;
+    }
+
+    async function fetchIrtFromServer(r, liveStats) {
+      const key = getIrtCacheKey(r, liveStats);
+      if (irtCache.has(key)) return irtCache.get(key);
+      const res = await fetchWithTimeout(STATS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'irt',
+          questionsSlim: r.questionsSlim,
+          answersBitstring: r.answersBitstring,
+          globalStats: liveStats,
+          mode: 'both'
+        })
+      }, 15000);
+      if (!res.ok) throw new Error('IRT API error');
+      const data = await res.json();
+      if (!data || !data.ok || !data.qiyas) throw new Error('Invalid IRT response');
+      irtCache.set(key, data);
+      return data;
+    }
+
     function renderMockResult() {
       const r = examState.lastResult;
+      if (!r) return;
       const liveStats = getEffectiveMockStats(examState.mockId);
       r.stats = liveStats;
       const attempts = liveStats.attempts || 0;
       const avgFromStudents = attempts > 0 ? (liveStats.totalMistakesSum / attempts) : 32;
 
-      let calcRes;
-      let itemDiagnostics = null;
+      const hasBitstring = Boolean(r.answersBitstring && Array.isArray(r.questionsSlim) && r.questionsSlim.length > 0);
+      const cacheKey = hasBitstring ? getIrtCacheKey(r, liveStats) : null;
+      const cachedIrt = cacheKey ? irtCache.get(cacheKey) : null;
+      const irtMode = examState.scoreMode === 'students' ? 'students' : 'qiyas';
 
-      if (r.answersBitstring && Array.isArray(r.questionsSlim) && r.questionsSlim.length > 0) {
-        const irtMode = examState.scoreMode === 'students' ? 'students' : 'qiyas';
-        calcRes = calculateIRTResult(r.questionsSlim, r.answersBitstring, liveStats, irtMode);
-        itemDiagnostics = calcRes.itemDiagnostics;
-      } else {
-        const usedAvgMistakes = examState.scoreMode === 'students' ? clamp(avgFromStudents, 5, 60) : 32;
-        calcRes = calculateScenario({
-          skillsConfirmed: r.skillsMistakes,
-          skillsUncertain: 0,
-          sciConfirmed: r.sciMistakes,
-          sciUncertain: 0,
-          avgMistakes: usedAvgMistakes,
-          sdMode: 'medium',
-          maxCap: 1000
-        }, 0);
+      let calcRes = null;
+      let itemDiagnostics = null;
+      let calLabel = attempts < 5
+        ? `معايرة مبدئية ذكية (العينة الحالية: ${attempts} مختبرين)`
+        : (attempts < 25
+            ? `معايرة هجينة متنامية (العينة الحالية: ${attempts} مختبراً)`
+            : `معايرة عالية الدقة بناءً على أداء الطلاب (${attempts} مختبراً)`);
+
+      if (cachedIrt) {
+        calcRes = cachedIrt[irtMode] || cachedIrt.qiyas;
+        itemDiagnostics = calcRes ? calcRes.itemDiagnostics : null;
+        if (cachedIrt.calibration && cachedIrt.calibration.label) calLabel = cachedIrt.calibration.label;
+      } else if (hasBitstring) {
+        const seq = ++irtReqSeq;
+        fetchIrtFromServer(r, liveStats).then(() => {
+          if (seq !== irtReqSeq) return;
+          if (examState.lastResult === r && !mockResultView.classList.contains('hidden')) {
+            renderMockResult();
+          }
+        }).catch(() => {
+          if (seq !== irtReqSeq) return;
+          const descEl = document.getElementById('resModeDesc');
+          if (descEl) descEl.textContent = 'تعذّر الاتصال بخادم التصحيح — تحقق من الإنترنت ثم اضغط على أحد المعيارين للمحاولة مجدداً.';
+        });
       }
 
       document.getElementById('resMockTitle').textContent = `نتيجة ${examState.meta.title}`;
-      document.getElementById('resPredictedScore').textContent = calcRes.totalScore;
-      document.getElementById('resSciScore').textContent = calcRes.sciScore;
+      document.getElementById('resPredictedScore').textContent = calcRes ? calcRes.totalScore : '...';
+      document.getElementById('resSciScore').textContent = calcRes ? calcRes.sciScore : '...';
       document.getElementById('resSciMistakes').textContent = `${r.sciMistakes} أخطاء من 88`;
-      document.getElementById('resSkillsScore').textContent = calcRes.skillsScore;
+      document.getElementById('resSkillsScore').textContent = calcRes ? calcRes.skillsScore : '...';
       document.getElementById('resSkillsMistakes').textContent = `${r.skillsMistakes} أخطاء من 22`;
       document.getElementById('resTotalCorrect').textContent = `${110 - r.totalMistakes} / 110`;
-      document.getElementById('resZScore').textContent = `${calcRes.zWeighted >= 0 ? '+' : ''}${calcRes.zWeighted.toFixed(2)}σ`;
+      document.getElementById('resZScore').textContent = calcRes
+        ? `${calcRes.zWeighted >= 0 ? '+' : ''}${calcRes.zWeighted.toFixed(2)}σ`
+        : '...';
 
-      document.getElementById('resModeDesc').textContent = examState.scoreMode === 'default'
-        ? 'محسوبة وفق معيار التقييم الذكي: ترجيح كل سؤال حسب صعوبته الفعلية مع موازنة العينة.'
-        : `مقارنة مباشرة بطلاب الموقع: متوسط الأخطاء الفعلي ${avgFromStudents.toFixed(1)} خطأ (من ${attempts} محاولة مكتملة).`;
+      document.getElementById('resModeDesc').textContent = !calcRes && hasBitstring
+        ? 'جارٍ حساب درجتك المعيارية وتحليل صعوبة الأسئلة على الخادم…'
+        : (examState.scoreMode === 'default'
+            ? 'محسوبة وفق معيار التقييم الذكي: ترجيح كل سؤال حسب صعوبته الفعلية مع موازنة العينة.'
+            : `مقارنة مباشرة بطلاب الموقع: متوسط الأخطاء الفعلي ${avgFromStudents.toFixed(1)} خطأ (من ${attempts} محاولة مكتملة).`);
 
       const calBadge = document.getElementById('resCalibrationBadge');
       if (calBadge) {
-        const calStatus = getCalibrationStatus(attempts);
-        calBadge.textContent = `📊 ${calStatus.label}`;
+        calBadge.textContent = `📊 ${calLabel}`;
         calBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-white/15 text-emerald-50 border border-white/20 mt-1';
       }
 
@@ -4255,12 +4331,18 @@
       renderWeightedAll();
     });
 
-    document.getElementById('importFromCalcBtn').addEventListener('click', () => {
-      const mid = computeCalcScenario(state, 0.5);
-      wState.tahsiliTotal = String(mid.totalScore);
-      wState.sci = String(mid.sciScore);
-      wState.skills = String(mid.skillsScore);
-      renderWeightedAll();
+    document.getElementById('importFromCalcBtn').addEventListener('click', async () => {
+      try {
+        const data = lastCalcResult || await fetchCalcFromServer(state);
+        if (data && data.mid) {
+          wState.tahsiliTotal = String(data.mid.totalScore);
+          wState.sci = String(data.mid.sciScore);
+          wState.skills = String(data.mid.skillsScore);
+          renderWeightedAll();
+        }
+      } catch {
+        alert('تعذّر جلب توقعك من خادم الحاسبة حالياً، أدخل الدرجة يدوياً أو حاول مجدداً.');
+      }
     });
 
     document.querySelectorAll('.w-boost-btn').forEach((btn) => {
@@ -4314,7 +4396,7 @@
     window.addEventListener('load', () => {
       updatePresetStyles();
       updateSdStyles();
-      setCap(state.maxCap);
+      setCap(state.maxCap, true);
       renderMocksGrid();
       applyHashRoute();
       flushPendingPosts();
@@ -4322,7 +4404,7 @@
     });
     updatePresetStyles();
     updateSdStyles();
-    setCap(state.maxCap);
+    setCap(state.maxCap, true);
     renderMocksGrid();
     applyHashRoute();
 

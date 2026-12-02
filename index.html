@@ -735,6 +735,14 @@
                 <button type="button" id="cap950Btn" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">950 تحفظي</button>
               </div>
             </div>
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <button type="button" id="calcNowBtn" class="w-full py-3.5 px-5 rounded-2xl text-sm sm:text-base font-black text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                <span>احسب درجتي 🎯</span>
+              </button>
+              <p id="calcDirtyHint" class="hidden text-center text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200/80 rounded-xl py-1.5 px-3">
+                تم تعديل القيم — اضغط «احسب درجتي» لتحديث النتيجة
+              </p>
+            </div>
           </div>
         </div>
 
@@ -1898,7 +1906,26 @@
       updateHomeDashboard();
     }
 
-    function updateAll(immediate = false) {
+    function setCalcDirtyUI(isDirty, isLoading = false) {
+      const btn = document.getElementById('calcNowBtn');
+      const dirtyHint = document.getElementById('calcDirtyHint');
+      if (btn) {
+        btn.disabled = isLoading;
+        if (isLoading) {
+          btn.innerHTML = '<span>جارٍ الحساب… ⏳</span>';
+          btn.classList.add('opacity-75');
+          btn.classList.remove('ring-4', 'ring-amber-300');
+        } else {
+          btn.innerHTML = '<span>احسب درجتي 🎯</span>';
+          btn.classList.remove('opacity-75');
+          btn.classList.toggle('ring-4', isDirty);
+          btn.classList.toggle('ring-amber-300', isDirty);
+        }
+      }
+      if (dirtyHint) dirtyHint.classList.toggle('hidden', !isDirty || isLoading);
+    }
+
+    async function updateAll(shouldFetch = false) {
       el.sciConfirmedRange.value = state.sciConfirmed; el.sciConfirmedNum.value = state.sciConfirmed;
       el.sciUncertainRange.value = state.sciUncertain; el.sciUncertainNum.value = state.sciUncertain;
       el.skillsConfirmedRange.value = state.skillsConfirmed; el.skillsConfirmedNum.value = state.skillsConfirmed;
@@ -1921,24 +1948,31 @@
       const key = getCalcKey(snapshot);
       if (calcCache.has(key)) {
         clearTimeout(calcDebounceTimer);
+        setCalcDirtyUI(false, false);
         applyCalcResult(calcCache.get(key));
         return;
       }
 
+      if (!shouldFetch) {
+        setCalcDirtyUI(true, false);
+        return;
+      }
+
       el.heroTotalScore.classList.add('opacity-50');
+      setCalcDirtyUI(false, true);
       clearTimeout(calcDebounceTimer);
       const seq = ++calcReqSeq;
-      calcDebounceTimer = setTimeout(async () => {
-        try {
-          const data = await fetchCalcFromServer(snapshot);
-          if (seq !== calcReqSeq) return;
-          applyCalcResult(data);
-        } catch (err) {
-          if (seq !== calcReqSeq) return;
-          el.heroTotalScore.classList.remove('opacity-50');
-          el.heroPercentileText.textContent = 'تعذّر الاتصال بخادم الحساب — تحقق من الإنترنت وحاول مجدداً.';
-        }
-      }, immediate ? 0 : 250);
+      try {
+        const data = await fetchCalcFromServer(snapshot);
+        if (seq !== calcReqSeq) return;
+        setCalcDirtyUI(false, false);
+        applyCalcResult(data);
+      } catch (err) {
+        if (seq !== calcReqSeq) return;
+        el.heroTotalScore.classList.remove('opacity-50');
+        setCalcDirtyUI(true, false);
+        el.heroPercentileText.textContent = 'تعذّر الاتصال بخادم الحساب — تحقق من الإنترنت وحاول مجدداً.';
+      }
     }
 
     function drawBellCurve(userZ, visualSpread = 1.0) {
@@ -2076,7 +2110,16 @@
     }
     el.cap1000Btn.addEventListener('click', () => setCap(1000));
     el.cap950Btn.addEventListener('click', () => setCap(950));
-    el.resetBtn.addEventListener('click', () => { Object.assign(state, DEFAULT_STATE, { avgMistakes: AVG_DEFAULT }); updatePresetStyles(); updateSdStyles(); setCap(DEFAULT_STATE.maxCap); });
+    el.resetBtn.addEventListener('click', () => { Object.assign(state, DEFAULT_STATE, { avgMistakes: AVG_DEFAULT }); updatePresetStyles(); updateSdStyles(); setCap(DEFAULT_STATE.maxCap, true); });
+    const calcNowBtn = document.getElementById('calcNowBtn');
+    if (calcNowBtn) {
+      calcNowBtn.addEventListener('click', () => {
+        updateAll(true);
+        if (window.innerWidth < 1024) {
+          el.heroTotalScore.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    }
 
     async function copyText(text) {
       try { await navigator.clipboard.writeText(text); return true; } catch {}

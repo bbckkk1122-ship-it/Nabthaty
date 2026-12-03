@@ -1424,6 +1424,39 @@
         </div>
       </div>
 
+      <!-- ==================== لوحة ترتيب الرغبات ==================== -->
+      <div id="wPrefsSection" class="bento-card p-5 sm:p-6 space-y-4 border-indigo-200/80">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-black">ميزة جديدة ✨</span>
+              <h3 class="text-base sm:text-lg font-black text-slate-900">ترتيب الرغبات للتقديم</h3>
+              <span id="wPrefsCountBadge" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-extrabold">0 رغبة</span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium">
+              أضف التخصصات التي تناسبك من القائمة بالأسفل، ورتّبها بالأولوية (▲ ▼) لتجهيز قائمة رغباتك قبل التقديم الرسمي.
+            </p>
+          </div>
+          <div id="wPrefsActions" class="hidden flex flex-wrap items-center gap-2">
+            <button id="wPrefsAutoSortBtn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/80 transition cursor-pointer">
+              ترتيب بالأعلى موزونة ↓
+            </button>
+            <button id="wPrefsCopyBtn" type="button" class="px-4 py-1.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition cursor-pointer">
+              نسخ رغباتي 📋
+            </button>
+            <button id="wPrefsClearBtn" type="button" class="px-3 py-1.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 transition cursor-pointer">
+              مسح الكل
+            </button>
+          </div>
+        </div>
+
+        <div id="wPrefsEmptyState" class="rounded-2xl bg-slate-50 border border-dashed border-slate-300 p-4 text-center text-xs sm:text-sm font-bold text-slate-500">
+          لم تضف أي رغبة بعد — اضغط على زر <strong>«☆ أضف للرغبات»</strong> في أي تخصص بالأسفل لبدء الترتيب.
+        </div>
+
+        <div id="wPrefsList" class="hidden space-y-2"></div>
+      </div>
+
       <!-- قسم قائمة التخصصات (34 تخصصاً) -->
       <div class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -4015,40 +4048,51 @@
 
     // ==================== منطق خانة الموزونات (جامعة البترول) ====================
     const KFUPM_MAJORS = [
-      { code: 'ACCT', name: 'المحاسبة', min: 82 },
-      { code: 'MIS', name: 'نظم المعلومات الإدارية', min: 82 },
-      { code: 'AS', name: 'العلوم الاكتوارية', min: 82.1 },
-      { code: 'PHYS', name: 'الفيزياء', min: 82.1 },
-      { code: 'ESE', name: 'العلوم والهندسة البيئية', min: 82.15 },
-      { code: 'ITD', name: 'التصميم المتكامل', min: 82.15 },
-      { code: 'FIN', name: 'الإدارة المالية', min: 82.25 },
-      { code: 'GEOP', name: 'الجيوفيزياء', min: 82.3 },
-      { code: 'CHEM', name: 'الكيمياء', min: 82.35 },
-      { code: 'HRM', name: 'إدارة الموارد البشرية', min: 82.35 },
-      { code: 'MKT', name: 'التسويق', min: 82.45 },
-      { code: 'CE', name: 'الهندسة المدنية', min: 82.6 },
-      { code: 'CS', name: 'علوم الحاسب', min: 82.7 },
-      { code: 'MATH', name: 'الرياضيات', min: 82.7 },
-      { code: 'SSC', name: 'المدن الذكية والمستدامة', min: 82.8 },
-      { code: 'DSE', name: 'علوم البيانات والهندسة', min: 82.8 },
-      { code: 'MSE', name: 'علوم وهندسة المواد', min: 82.9 },
-      { code: 'SDI', name: 'تصميم أنظمة الموصلات والهندسة', min: 82.95 },
-      { code: 'COE', name: 'هندسة الحاسب', min: 83 },
-      { code: 'ARE', name: 'الهندسة المعمارية', min: 83.25 },
-      { code: 'BIOE', name: 'الهندسة الحيوية', min: 83.25 },
-      { code: 'CIE', name: 'هندسة التحكم والقياس', min: 83.7 },
-      { code: 'GEOL', name: 'الجيولوجيا', min: 83.8 },
-      { code: 'MINE', name: 'علوم وهندسة التعدين', min: 83.95 },
-      { code: 'SWE', name: 'هندسة البرمجيات', min: 84 },
-      { code: 'EEPH', name: 'الهندسة الكهربائية والفيزياء', min: 84.1 },
-      { code: 'CHE', name: 'الهندسة الكيميائية', min: 84.35 },
-      { code: 'AISC', name: 'الذكاء الاصطناعي والأمن السيبراني', min: 84.5 },
-      { code: 'ISE', name: 'الهندسة الصناعية والنظم', min: 84.7 },
-      { code: 'ME', name: 'الهندسة الميكانيكية', min: 85.45 },
-      { code: 'AE', name: 'هندسة الطيران والفضاء', min: 85.5 },
-      { code: 'EE', name: 'الهندسة الكهربائية', min: 85.5 },
-      { code: 'PETE', name: 'هندسة البترول', min: 86.25 },
-      { code: 'BIOE-PM', name: 'الهندسة الحيوية (ما قبل الطب)', min: 86.5 }
+      // كلية الحوسبة والرياضيات (8)
+      { code: 'CS', name: 'علوم الحاسب', college: 'الحوسبة والرياضيات', min: 82.7 },
+      { code: 'SWE', name: 'هندسة البرمجيات', college: 'الحوسبة والرياضيات', min: 84 },
+      { code: 'COE', name: 'هندسة الحاسب', college: 'الحوسبة والرياضيات', min: 83 },
+      { code: 'ISE', name: 'الهندسة الصناعية والنظم', college: 'الحوسبة والرياضيات', min: 84.7 },
+      { code: 'AMAI', name: 'الرياضيات التطبيقية والذكاء الاصطناعي', college: 'الحوسبة والرياضيات', min: 82.7, isNew: true },
+      { code: 'DSE', name: 'علوم البيانات والهندسة', college: 'الحوسبة والرياضيات', min: 82.8, isNew: true },
+      { code: 'SDI', name: 'تصميم أنظمة الموصلات والهندسة', college: 'الحوسبة والرياضيات', min: 82.95, isNew: true },
+      { code: 'AISC', name: 'الذكاء الاصطناعي والأمن السيبراني', college: 'الحوسبة والرياضيات', min: 84.5, isNew: true },
+
+      // كلية الكيمياء والمواد (5)
+      { code: 'CHE', name: 'الهندسة الكيميائية', college: 'الكيمياء والمواد', min: 84.35 },
+      { code: 'MSE', name: 'علوم وهندسة المواد', college: 'الكيمياء والمواد', min: 82.9 },
+      { code: 'CHEM', name: 'الكيمياء', college: 'الكيمياء والمواد', min: 82.35 },
+      { code: 'BIOE', name: 'الهندسة الحيوية', college: 'الكيمياء والمواد', min: 83.25 },
+      { code: 'BIOE-PM', name: 'الهندسة الحيوية (ما قبل الطب)', college: 'الكيمياء والمواد', min: 86.5, isNew: true },
+
+      // كلية هندسة البترول وعلوم الأرض (4)
+      { code: 'PETE', name: 'هندسة البترول', college: 'هندسة البترول وعلوم الأرض', min: 86.25 },
+      { code: 'GEOP', name: 'الجيوفيزياء', college: 'هندسة البترول وعلوم الأرض', min: 82.3 },
+      { code: 'GEOL', name: 'الجيولوجيا', college: 'هندسة البترول وعلوم الأرض', min: 83.8 },
+      { code: 'MINE', name: 'علوم وهندسة التعدين', college: 'هندسة البترول وعلوم الأرض', min: 83.95 },
+
+      // كلية التصاميم والبيئة (5)
+      { code: 'CE', name: 'الهندسة المدنية', college: 'التصاميم والبيئة', min: 82.6 },
+      { code: 'ARE', name: 'الهندسة المعمارية', college: 'التصاميم والبيئة', min: 83.25 },
+      { code: 'ITD', name: 'التصميم المتكامل', college: 'التصاميم والبيئة', min: 82.15 },
+      { code: 'SSC', name: 'المدن الذكية والمستدامة', college: 'التصاميم والبيئة', min: 82.8 },
+      { code: 'ESE', name: 'العلوم والهندسة البيئية', college: 'التصاميم والبيئة', min: 82.15 },
+
+      // كلية الهندسة والفيزياء (6)
+      { code: 'AE', name: 'هندسة الطيران والفضاء', college: 'الهندسة والفيزياء', min: 85.5 },
+      { code: 'EE', name: 'الهندسة الكهربائية', college: 'الهندسة والفيزياء', min: 85.5 },
+      { code: 'ME', name: 'الهندسة الميكانيكية', college: 'الهندسة والفيزياء', min: 85.45 },
+      { code: 'PHYS', name: 'الفيزياء', college: 'الهندسة والفيزياء', min: 82.1 },
+      { code: 'CIE', name: 'هندسة التحكم والقياس', college: 'الهندسة والفيزياء', min: 83.7 },
+      { code: 'EEPH', name: 'الهندسة الكهربائية والفيزياء', college: 'الهندسة والفيزياء', min: 84.1 },
+
+      // كلية الأعمال KFUPM Business School (6)
+      { code: 'ACF', name: 'المحاسبة وتمويل الشركات', college: 'كلية الأعمال', min: 82.0, isNew: true },
+      { code: 'FFE', name: 'المالية والهندسة المالية', college: 'كلية الأعمال', min: 82.25, isNew: true },
+      { code: 'DSMM', name: 'التسويق الرقمي والتواصل الاجتماعي', college: 'كلية الأعمال', min: 82.45, isNew: true },
+      { code: 'FTE', name: 'التقنية المالية وريادة الأعمال', college: 'كلية الأعمال', min: 82.35, isNew: true },
+      { code: 'BAAI', name: 'تحليلات الأعمال والذكاء الاصطناعي', college: 'كلية الأعمال', min: 82.2, isNew: true },
+      { code: 'OSC', name: 'العمليات وسلاسل الإمداد', college: 'كلية الأعمال', min: 82.1, isNew: true }
     ];
 
     const WEIGHTED_STORAGE_KEY = 'nabthati_weighted_state_v1';
@@ -4060,6 +4104,7 @@
       skills: '',
       globalBoost: 0, // 0 to 2
       customBoosts: {}, // { code: number (0..2) }
+      prefs: [], // ordered array of major codes
       search: '',
       filter: 'all', // 'all' | 'qualified' | 'unqualified'
       sort: 'asc' // 'asc' | 'desc' | 'alpha'
@@ -4075,6 +4120,10 @@
         if (savedW.skills !== undefined) wState.skills = String(savedW.skills);
         if (Number.isFinite(Number(savedW.globalBoost))) wState.globalBoost = clamp(Number(savedW.globalBoost), 0, 2);
         if (savedW.customBoosts && typeof savedW.customBoosts === 'object') wState.customBoosts = savedW.customBoosts;
+        if (Array.isArray(savedW.prefs)) {
+          const validCodes = new Set(KFUPM_MAJORS.map(m => m.code));
+          wState.prefs = savedW.prefs.filter(c => validCodes.has(c));
+        }
       }
     } catch {}
 
@@ -4087,7 +4136,8 @@
           sci: wState.sci,
           skills: wState.skills,
           globalBoost: wState.globalBoost,
-          customBoosts: wState.customBoosts
+          customBoosts: wState.customBoosts,
+          prefs: wState.prefs
         }));
       } catch {}
     }
@@ -4325,7 +4375,7 @@
             <div class="flex items-center gap-3">
               <span class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-black tracking-wide shrink-0" dir="ltr">${m.code}</span>
               <div>
-                <h4 class="text-sm sm:text-base font-black text-slate-900 leading-snug">${m.name}</h4>
+                <h4 class="text-sm sm:text-base font-black text-slate-900 leading-snug flex flex-wrap items-center gap-1.5"><span>${m.name}</span>${m.isNew ? '<span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-200/70 text-[10px] font-black">جديد</span>' : ''}</h4>
                 <div class="flex flex-wrap items-center gap-1.5 mt-1 text-xs font-bold text-slate-500">
                   <span>الموزونة المطلوبة: <strong class="text-slate-900" dir="ltr">${m.effMin.toFixed(2).replace(/\.00$/, '')}</strong></span>
                   ${m.boost > 0 ? `<span class="text-[11px] text-slate-400" dir="ltr">(2026: ${m.min})</span>` : ''}
@@ -4336,12 +4386,17 @@
             <div class="shrink-0">${statusBadge}</div>
           </div>
           ${reqTahsiliRow}
-          <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-            <span class="font-bold text-slate-500">رفع احتياطي للتخصص:</span>
-            <div class="inline-flex items-center gap-1 bg-slate-100 p-0.5 rounded-full border border-slate-200/80">
-              <button type="button" data-major-step="${m.code}" data-delta="-0.5" class="w-7 h-7 rounded-full hover:bg-white text-slate-700 font-black transition cursor-pointer flex items-center justify-center" title="تقليل 0.5%">−</button>
-              <span class="px-2 font-extrabold text-slate-800 text-[11px]" dir="ltr">+${m.boost.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1')}%</span>
-              <button type="button" data-major-step="${m.code}" data-delta="0.5" class="w-7 h-7 rounded-full hover:bg-white text-emerald-700 font-black transition cursor-pointer flex items-center justify-center" title="رفع 0.5%">+</button>
+          <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <button type="button" data-pref-toggle="${m.code}" class="px-3 py-1.5 rounded-full font-extrabold transition cursor-pointer flex items-center gap-1.5 ${wState.prefs.includes(m.code) ? 'bg-indigo-600 text-white shadow-sm hover:bg-indigo-700' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/80'}">
+              <span>${wState.prefs.includes(m.code) ? `★ في رغباتي (#${wState.prefs.indexOf(m.code) + 1})` : '☆ أضف للرغبات'}</span>
+            </button>
+            <div class="inline-flex items-center gap-1.5">
+              <span class="font-bold text-slate-500 hidden sm:inline">رفع احتياطي:</span>
+              <div class="inline-flex items-center gap-1 bg-slate-100 p-0.5 rounded-full border border-slate-200/80">
+                <button type="button" data-major-step="${m.code}" data-delta="-0.5" class="w-7 h-7 rounded-full hover:bg-white text-slate-700 font-black transition cursor-pointer flex items-center justify-center" title="تقليل 0.5%">−</button>
+                <span class="px-2 font-extrabold text-slate-800 text-[11px]" dir="ltr">+${m.boost.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1')}%</span>
+                <button type="button" data-major-step="${m.code}" data-delta="0.5" class="w-7 h-7 rounded-full hover:bg-white text-emerald-700 font-black transition cursor-pointer flex items-center justify-center" title="رفع 0.5%">+</button>
+              </div>
             </div>
           </div>
         `;
@@ -4361,7 +4416,144 @@
           });
         });
 
+        const prefBtn = card.querySelector('[data-pref-toggle]');
+        if (prefBtn) {
+          prefBtn.addEventListener('click', () => {
+            const code = prefBtn.dataset.prefToggle;
+            const idx = wState.prefs.indexOf(code);
+            if (idx === -1) wState.prefs.push(code);
+            else wState.prefs.splice(idx, 1);
+            renderWeightedAll();
+          });
+        }
+
         wEl.majorsGrid.appendChild(card);
+      });
+
+      renderPrefsList(res);
+    }
+
+    function renderPrefsList(res) {
+      const listEl = document.getElementById('wPrefsList');
+      const emptyEl = document.getElementById('wPrefsEmptyState');
+      const badgeEl = document.getElementById('wPrefsCountBadge');
+      const actionsEl = document.getElementById('wPrefsActions');
+      if (!listEl || !emptyEl || !badgeEl || !actionsEl) return;
+
+      const count = wState.prefs.length;
+      badgeEl.textContent = count === 1 ? 'رغبة واحدة' : count === 2 ? 'رغبتان' : `${count} رغبات`;
+
+      if (count === 0) {
+        emptyEl.classList.remove('hidden');
+        listEl.classList.add('hidden');
+        actionsEl.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.classList.remove('hidden');
+      actionsEl.classList.remove('hidden');
+      listEl.innerHTML = '';
+
+      const byCode = Object.fromEntries(KFUPM_MAJORS.map(m => [m.code, m]));
+
+      wState.prefs.forEach((code, idx) => {
+        const m = byCode[code];
+        if (!m) return;
+        const boost = getMajorEffectiveBoost(code);
+        const effMin = Math.round((m.min + boost) * 100) / 100;
+        const qualified = res ? (res.total + 1e-9 >= effMin) : null;
+
+        let statusHtml = `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold" dir="ltr">${effMin.toFixed(2).replace(/\.00$/, '')}</span>`;
+        if (qualified === true) {
+          statusHtml = `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-extrabold">مؤهل ✓ (<bdi dir="ltr">${effMin.toFixed(2).replace(/\.00$/, '')}</bdi>)</span>`;
+        } else if (qualified === false) {
+          statusHtml = `<span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80 text-[11px] font-extrabold">غير مؤهل (<bdi dir="ltr">${effMin.toFixed(2).replace(/\.00$/, '')}</bdi>)</span>`;
+        }
+
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80';
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-sm">${idx + 1}</span>
+            <div class="min-w-0">
+              <div class="text-sm font-black text-slate-900 truncate">${m.name}</div>
+              <div class="text-[11px] font-bold text-slate-500 flex items-center gap-1.5">
+                <span dir="ltr">${m.code}</span>
+                <span>•</span>
+                <span>${m.college || ''}</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0 mr-auto sm:mr-0">
+            ${statusHtml}
+            <button type="button" data-pref-move="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-35 font-black text-xs transition cursor-pointer flex items-center justify-center" title="تحريك للأعلى">▲</button>
+            <button type="button" data-pref-move="${idx}" data-dir="1" ${idx === count - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-35 font-black text-xs transition cursor-pointer flex items-center justify-center" title="تحريك للأسفل">▼</button>
+            <button type="button" data-pref-del="${idx}" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 font-black text-xs transition cursor-pointer flex items-center justify-center" title="حذف من الرغبات">✕</button>
+          </div>
+        `;
+
+        row.querySelectorAll('[data-pref-move]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const i = parseInt(btn.dataset.prefMove, 10);
+            const d = parseInt(btn.dataset.dir, 10);
+            const j = i + d;
+            if (j < 0 || j >= wState.prefs.length) return;
+            [wState.prefs[i], wState.prefs[j]] = [wState.prefs[j], wState.prefs[i]];
+            renderWeightedAll();
+          });
+        });
+
+        const delBtn = row.querySelector('[data-pref-del]');
+        if (delBtn) {
+          delBtn.addEventListener('click', () => {
+            wState.prefs.splice(idx, 1);
+            renderWeightedAll();
+          });
+        }
+
+        listEl.appendChild(row);
+      });
+    }
+
+    const wPrefsAutoSortBtn = document.getElementById('wPrefsAutoSortBtn');
+    if (wPrefsAutoSortBtn) {
+      wPrefsAutoSortBtn.addEventListener('click', () => {
+        const byCode = Object.fromEntries(KFUPM_MAJORS.map(m => [m.code, m]));
+        wState.prefs.sort((a, b) => {
+          const ma = byCode[a], mb = byCode[b];
+          const ea = ma ? ma.min + getMajorEffectiveBoost(a) : 0;
+          const eb = mb ? mb.min + getMajorEffectiveBoost(b) : 0;
+          return eb - ea;
+        });
+        renderWeightedAll();
+      });
+    }
+
+    const wPrefsClearBtn = document.getElementById('wPrefsClearBtn');
+    if (wPrefsClearBtn) {
+      wPrefsClearBtn.addEventListener('click', () => {
+        wState.prefs = [];
+        renderWeightedAll();
+      });
+    }
+
+    const wPrefsCopyBtn = document.getElementById('wPrefsCopyBtn');
+    if (wPrefsCopyBtn) {
+      wPrefsCopyBtn.addEventListener('click', () => {
+        const byCode = Object.fromEntries(KFUPM_MAJORS.map(m => [m.code, m]));
+        const res = computeWeightedScore();
+        const header = res ? `ترتيب رغباتي لجامعة البترول (موزونتي: ${res.total.toFixed(2)}) 🎓
+` : `ترتيب رغباتي لجامعة البترول 🎓
+`;
+        const lines = wState.prefs.map((code, i) => {
+          const m = byCode[code];
+          if (!m) return '';
+          const effMin = Math.round((m.min + getMajorEffectiveBoost(code)) * 100) / 100;
+          return `${i + 1}. ${m.name} (${m.code}) — ${effMin}`;
+        }).filter(Boolean).join('\n');
+        copyWithFeedback(wPrefsCopyBtn, `${header}${lines}`, 'نسخ رغباتي 📋');
       });
     }
 

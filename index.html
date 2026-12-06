@@ -236,7 +236,120 @@
       color: #0f172a !important;
       border-color: #cbd5e1 !important;
     }
+
+    /* ==================== 100X UI UPGRADES ==================== */
+    /* Spotlight Hover Effect on Bento Cards */
+    .bento-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(16, 185, 129, 0.13), transparent 65%);
+      z-index: 1;
+    }
+    .bento-card:hover::after { opacity: 1; }
+    html.dark .bento-card::after {
+      background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(52, 211, 153, 0.16), transparent 65%);
+    }
+
+    /* Enhanced Obsidian Dark Theme */
+    html.dark body {
+      background-color: #060a14 !important;
+      background-image:
+        radial-gradient(ellipse 65% 45% at 15% -5%, rgba(16, 185, 129, 0.16), transparent 60%),
+        radial-gradient(ellipse 55% 40% at 88% 5%, rgba(99, 102, 241, 0.14), transparent 58%),
+        radial-gradient(ellipse 50% 35% at 50% 105%, rgba(14, 165, 233, 0.10), transparent 60%) !important;
+    }
+    html.dark .bento-card {
+      background: rgba(15, 23, 42, 0.78) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-color: rgba(148, 163, 184, 0.14) !important;
+      box-shadow: 0 10px 34px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+    }
+    html.dark .bento-interactive:hover {
+      border-color: rgba(52, 211, 153, 0.45) !important;
+      box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.65), 0 0 24px -6px rgba(16, 185, 129, 0.22) !important;
+    }
+
+    /* Micro-interactions */
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+    .shake-wrong { animation: shakeWrong 0.35s ease; }
+    @keyframes popCorrect {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.025); }
+      100% { transform: scale(1); }
+    }
+    .pop-correct { animation: popCorrect 0.28s ease; }
+
+    /* Floating Glass Bottom Dock (Mobile) */
+    #mobileGlassDock {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      box-shadow: 0 12px 32px -6px rgba(15, 23, 42, 0.18);
+    }
+    html.dark #mobileGlassDock {
+      background: rgba(11, 17, 32, 0.86);
+      border-color: rgba(148, 163, 184, 0.18);
+      box-shadow: 0 14px 36px -6px rgba(0, 0, 0, 0.65);
+    }
+    .dock-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #64748b;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .dock-item.active {
+      background: rgba(16, 185, 129, 0.15);
+      color: #059669;
+    }
+    html.dark .dock-item { color: #94a3b8; }
+    html.dark .dock-item.active {
+      background: rgba(16, 185, 129, 0.22);
+      color: #34d399;
+    }
+    body.focus-mode #mobileGlassDock { display: none !important; }
+    @media (max-width: 767px) {
+      footer { padding-bottom: 86px; }
+    }
+
+    /* Scratchpad Overlay */
+    #scratchpadOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      touch-action: none;
+    }
+    #scratchpadCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
   </style>
+
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col antialiased selection:bg-emerald-200 selection:text-emerald-950">
   <div class="watermark-bg" aria-hidden="true"></div>
@@ -302,6 +415,16 @@
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
           <span class="hidden sm:inline">قروبنا</span>
         </a>
+
+        <button id="openCmdPaletteBtn" type="button" title="بحث سريع (Ctrl+K)" class="px-3 h-9 rounded-full text-xs font-extrabold text-slate-600 bg-slate-100 hover:bg-slate-200 transition flex items-center gap-1.5 cursor-pointer">
+          <span>🔍</span>
+          <span class="hidden lg:inline">بحث سريع</span>
+          <kbd class="hidden lg:inline px-1.5 py-0.5 text-[10px] rounded bg-white/80 dark:bg-slate-900/70 border border-slate-300/60 font-mono" dir="ltr">⌘K</kbd>
+        </button>
+
+        <button id="soundToggleBtn" type="button" title="الأصوات التفاعلية" class="w-9 h-9 rounded-full text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition flex items-center justify-center cursor-pointer">
+          🔊
+        </button>
 
         <button id="darkModeBtn" type="button" title="تبديل الوضع الليلي" class="w-9 h-9 rounded-full text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition flex items-center justify-center cursor-pointer">
           🌙
@@ -384,6 +507,9 @@
               </span>
               <span id="homeCountdownPill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-extrabold border border-amber-200/70">
                 ⏳ الفترة الثانية: قريباً
+              </span>
+              <span id="homeStreakPill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-extrabold border border-rose-200/70">
+                🔥 سلسلة المذاكرة: 1 يوم
               </span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-black text-slate-900 leading-snug">
@@ -550,6 +676,48 @@
           <button id="homeShareF2Btn" type="button" class="relative z-10 text-xs font-extrabold text-sky-600 hover:text-sky-700 flex items-center gap-1.5 cursor-pointer">
             <span>شارك المنصة لدعم الإطلاق 📢</span>
           </button>
+        </div>
+      </div>
+
+      <!-- الصف 3.5: رادار المستوى + خطة المذاكرة الذكية -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- رادار مستواك في المواد -->
+        <div class="lg:col-span-6 bento-card glow-indigo p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-black border border-indigo-200/70">تحليل ذكي</span>
+                <h3 class="text-base sm:text-lg font-black text-slate-900">رادار مستواك في المواد</h3>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">يُحدّث تلقائياً من نتيجتك في المحاكي ودروس المواد</p>
+            </div>
+            <span id="homeSolvedPill" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold border border-emerald-200/70">0 سؤال محلول</span>
+          </div>
+          <div class="relative z-10 flex items-center justify-center py-1">
+            <canvas id="homeRadarCanvas" width="320" height="220" class="w-full max-w-[320px] h-[220px]"></canvas>
+          </div>
+          <div id="homeRadarAdvice" class="relative z-10 rounded-2xl bg-slate-50 border border-slate-200/80 px-4 py-3 flex items-center justify-between gap-3 text-xs font-bold text-slate-700">
+            <span id="homeRadarAdviceText">ابدأ محاكي الفترة الأولى أو دروس الفيزياء ليرسم لك الرادار نقاط قوتك وضعفك.</span>
+            <button id="homeRadarAdviceBtn" type="button" data-nav-target="mocks" class="px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold shrink-0 transition cursor-pointer">ابدأ ←</button>
+          </div>
+        </div>
+
+        <!-- خطة المذاكرة الذكية -->
+        <div class="lg:col-span-6 bento-card glow-amber p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-900 text-[11px] font-black">خطة يومية</span>
+                <h3 class="text-base sm:text-lg font-black text-slate-900">قائمة مهام تقفيل المبكر</h3>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">علّم على المهام المنجزة أو دع المنصة تتتبع إنجازك تلقائياً</p>
+            </div>
+            <span id="checklistPctBadge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-black border border-emerald-200/70">0%</span>
+          </div>
+          <div class="relative z-10 w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="checklistProgressBar" class="h-full bg-gradient-to-l from-emerald-500 to-amber-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div id="studyChecklistItems" class="relative z-10 space-y-2"></div>
         </div>
       </div>
 
@@ -865,6 +1033,9 @@
               <button type="button" data-font-delta="-0.1" class="font-size-btn px-2.5 py-1 rounded-full text-xs font-extrabold text-slate-700 hover:bg-white transition cursor-pointer">أ-</button>
               <button type="button" data-font-delta="0.1" class="font-size-btn px-2.5 py-1 rounded-full text-xs font-extrabold text-slate-700 hover:bg-white transition cursor-pointer">أ+</button>
             </div>
+            <button type="button" data-open-scratchpad="1" title="سبورة مسوّدة للحل والرسم فوق السؤال" class="px-3 py-2 rounded-full text-xs font-extrabold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/80 transition cursor-pointer">
+              ✏️ مسوّدة
+            </button>
             <button id="toggleFocusBtn" type="button" title="إخفاء الشريط العلوي للتركيز الكامل" class="px-3 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer">
               🎯 تركيز
             </button>
@@ -979,6 +1150,9 @@
           <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
             <div id="subjectBreakdown" class="flex flex-wrap gap-2 text-xs font-bold"></div>
             <div class="flex flex-wrap items-center gap-2">
+              <button id="sendMockToWeightedBtn" type="button" class="px-5 py-2.5 rounded-full text-sm font-extrabold bg-indigo-600 text-white hover:bg-indigo-700 shadow-md shadow-indigo-600/20 transition cursor-pointer">
+                اعرف تخصصاتك في البترول بهذه الدرجة 🎓
+              </button>
               <button id="downloadMockCardBtn" type="button" class="px-5 py-2.5 rounded-full text-sm font-extrabold bg-amber-400 text-slate-900 hover:bg-amber-300 shadow-sm transition cursor-pointer">
                 حفظ بطاقة النتيجة 🖼️
               </button>
@@ -1053,6 +1227,7 @@
               <button type="button" data-font-delta="-0.1" class="font-size-btn px-2.5 py-1 rounded-full text-xs font-extrabold text-slate-700 hover:bg-white transition cursor-pointer">أ-</button>
               <button type="button" data-font-delta="0.1" class="font-size-btn px-2.5 py-1 rounded-full text-xs font-extrabold text-slate-700 hover:bg-white transition cursor-pointer">أ+</button>
             </div>
+            <button type="button" data-open-scratchpad="1" title="سبورة مسوّدة للحل" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/80 transition cursor-pointer">✏️ مسوّدة</button>
             <span id="physicsLiveScore" class="px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-xs font-extrabold">الصح: 0 / 0</span>
             <button id="exitPhysicsBtn" type="button" class="px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
               ← قائمة الدروس
@@ -1140,6 +1315,29 @@
           </p>
         </div>
 
+                <!-- بطاقة تحدّي الـ 60 ثانية في القوانين -->
+        <div class="bento-card border-amber-300/80 bg-gradient-to-l from-amber-50 via-white to-emerald-50/70 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start sm:items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-amber-400 text-slate-900 flex items-center justify-center text-2xl font-black shadow-md shadow-amber-400/30 shrink-0">⚡</div>
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[11px] font-black">تحدّي السرعة</span>
+                <h3 class="text-base sm:text-lg font-black text-slate-900">تحدّي الـ 60 ثانية في القوانين (Speed Combo)</h3>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 font-medium">كم قانون تقدر تحل صح ورا بعض خلال دقيقة واحدة؟ اجمع أعلى Combo وكسّر رقمك القياسي!</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="text-center px-3 py-1.5 rounded-xl bg-white/80 border border-slate-200/80">
+              <div class="text-[10px] font-bold text-slate-500">أعلى رقم لك</div>
+              <div id="speedHighScoreBadge" class="text-lg font-black text-emerald-600">0</div>
+            </div>
+            <button id="startSpeedChallengeBtn" type="button" class="px-6 py-3 rounded-full text-sm font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-600/25 transition cursor-pointer">
+              ابدأ التحدّي ⚡
+            </button>
+          </div>
+        </div>
+
         <div id="formulasFilterBar" class="flex flex-wrap gap-2"></div>
         <div id="formulasGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
       </div>
@@ -1219,6 +1417,57 @@
         <div class="bento-card p-5 sm:p-6 space-y-4">
           <h3 class="text-base sm:text-lg font-extrabold text-slate-900">مراجعة القوانين التي أخطأت فيها</h3>
           <div id="formulasReviewList" class="exam-font space-y-3"></div>
+        </div>
+      </div>
+
+
+      <!-- 4. شاشة تحدّي الـ 60 ثانية -->
+      <div id="speedChallengeView" class="hidden max-w-3xl mx-auto space-y-5">
+        <div class="bento-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="speedTimerPill" class="px-4 py-2 rounded-2xl bg-rose-50 text-rose-700 border border-rose-200 font-black text-xl tabular-nums" dir="ltr">01:00</div>
+            <div>
+              <div class="text-xs font-bold text-slate-500">النقاط</div>
+              <div id="speedScoreVal" class="text-2xl font-black text-emerald-600 leading-none">0</div>
+            </div>
+            <div class="px-3 py-1.5 rounded-2xl bg-amber-50 text-amber-800 border border-amber-200/80 text-xs font-black">
+              🔥 Combo: <span id="speedComboVal">0</span>
+            </div>
+          </div>
+          <button id="exitSpeedBtn" type="button" class="px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">✕ إنهاء</button>
+        </div>
+
+        <div id="speedPlayCard" class="bento-card p-6 sm:p-8 space-y-5">
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="speedTimeBar" class="h-full bg-gradient-to-l from-emerald-500 to-amber-400 rounded-full transition-all duration-1000" style="width: 100%"></div>
+          </div>
+          <span id="speedTopicBadge" class="inline-flex px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-extrabold border border-teal-200/70">قانون</span>
+          <h3 id="speedQuestionText" class="exam-font text-base sm:text-lg font-bold text-slate-900"></h3>
+          <div id="speedOptionsList" class="exam-font grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div id="speedEndCard" class="hidden bento-card glow-amber p-6 sm:p-8 text-center space-y-5">
+          <div class="text-4xl">🏆</div>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900">انتهى الوقت!</h3>
+          <div class="flex flex-wrap items-center justify-center gap-4">
+            <div class="px-5 py-3 rounded-2xl bg-emerald-50 border border-emerald-200/80">
+              <div class="text-xs font-bold text-emerald-700">النقاط</div>
+              <div id="speedFinalScore" class="text-3xl font-black text-emerald-700">0</div>
+            </div>
+            <div class="px-5 py-3 rounded-2xl bg-amber-50 border border-amber-200/80">
+              <div class="text-xs font-bold text-amber-800">أطول Combo</div>
+              <div id="speedFinalMaxCombo" class="text-3xl font-black text-amber-700">0</div>
+            </div>
+            <div class="px-5 py-3 rounded-2xl bg-indigo-50 border border-indigo-200/80">
+              <div class="text-xs font-bold text-indigo-700">الدقة</div>
+              <div id="speedFinalAcc" class="text-3xl font-black text-indigo-700">0%</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button id="speedShareBtn" type="button" class="px-5 py-2.5 rounded-full text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer">نسخ نتيجتي في التحدّي 📋</button>
+            <button id="speedRetryBtn" type="button" class="px-5 py-2.5 rounded-full text-sm font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-900 shadow-sm transition cursor-pointer">العب مرة ثانية ⚡</button>
+            <button id="speedBackBtn" type="button" class="px-5 py-2.5 rounded-full text-sm font-extrabold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer">رجوع للقوانين</button>
+          </div>
         </div>
       </div>
 
@@ -1521,6 +1770,47 @@
     </details>
   </section>
 
+
+  <!-- ==================== شريط التنقل الزجاجي العائم للجوال ==================== -->
+  <nav id="mobileGlassDock" aria-label="التنقل السريع للجوال" class="md:hidden rounded-full px-2 py-1.5 flex items-center gap-1">
+    <button type="button" data-dock-tab="home" class="dock-item active"><span class="text-base leading-none">🏠</span><span>الرئيسية</span></button>
+    <button type="button" data-dock-tab="mocks" class="dock-item"><span class="text-base leading-none">📝</span><span>المحاكيات</span></button>
+    <button type="button" data-dock-tab="calc" class="dock-item"><span class="text-base leading-none">📊</span><span>الحاسبة</span></button>
+    <button type="button" data-dock-tab="physics" class="dock-item"><span class="text-base leading-none">⚡</span><span>المواد</span></button>
+    <button type="button" data-dock-tab="weighted" class="dock-item"><span class="text-base leading-none">🎓</span><span>الموزونات</span></button>
+  </nav>
+
+  <!-- ==================== نافذة البحث الشامل (Command Palette) ==================== -->
+  <div id="cmdPaletteModal" class="hidden fixed inset-0 z-[80] bg-slate-950/60 backdrop-blur-sm flex items-start justify-center pt-16 sm:pt-24 px-4">
+    <div class="w-full max-w-xl bento-card p-0 overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-700">
+      <div class="flex items-center gap-3 px-4 py-3.5 border-b border-slate-100 dark:border-slate-800">
+        <span class="text-lg">🔍</span>
+        <input id="cmdSearchInput" type="text" placeholder="ابحث عن درس، تخصص في البترول، أو أداة (مثل: الاحتكاك، PETE، حاسبة)..." class="w-full bg-transparent text-sm sm:text-base font-bold text-slate-900 dark:text-white focus:outline-none" />
+        <button id="closeCmdPaletteBtn" type="button" class="px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-500 hover:text-slate-800 cursor-pointer">ESC</button>
+      </div>
+      <div id="cmdResultsList" class="max-h-80 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== سبورة المسوّدة الشفافة المدمجة ==================== -->
+  <div id="scratchpadOverlay" class="hidden">
+    <canvas id="scratchpadCanvas"></canvas>
+    <div class="fixed top-4 left-1/2 -translate-x-1/2 z-[75] flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-full bg-slate-900/90 text-white backdrop-blur-md shadow-2xl border border-white/15">
+      <span class="text-xs font-black text-emerald-400 px-1">✏️ مسوّدة</span>
+      <button type="button" data-pen-color="#10b981" class="w-6 h-6 rounded-full bg-emerald-500 ring-2 ring-white cursor-pointer" title="أخضر"></button>
+      <button type="button" data-pen-color="#f59e0b" class="w-6 h-6 rounded-full bg-amber-400 cursor-pointer" title="أصفر"></button>
+      <button type="button" data-pen-color="#f43f5e" class="w-6 h-6 rounded-full bg-rose-500 cursor-pointer" title="أحمر"></button>
+      <button type="button" data-pen-color="#38bdf8" class="w-6 h-6 rounded-full bg-sky-400 cursor-pointer" title="أزرق"></button>
+      <button type="button" id="scratchEraserBtn" class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/10 hover:bg-white/20 transition cursor-pointer">ممحاة</button>
+      <button type="button" id="scratchClearBtn" class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-200 hover:bg-rose-500/40 transition cursor-pointer">مسح الكل</button>
+      <button type="button" id="scratchCloseBtn" class="px-3 py-1 rounded-full text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">إخفاء ✓</button>
+    </div>
+  </div>
+
+  <!-- ==================== كانفاس الاحتفال (Confetti) + إشعارات Toast ==================== -->
+  <canvas id="confettiCanvas" class="hidden fixed inset-0 z-[90] pointer-events-none"></canvas>
+  <div id="nabthatiToast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[85] px-5 py-2.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-extrabold shadow-2xl border border-emerald-500/40 transition-all"></div>
+
   <footer class="mt-auto border-t border-slate-200/70 bg-white/80 backdrop-blur-md">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-center space-y-1">
       <p class="text-xs text-slate-400 font-bold pt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
@@ -1566,8 +1856,8 @@
     }
     try {
       const savedDark = localStorage.getItem('nabthati_dark_mode');
-      if (savedDark === '1') applyDarkMode(true);
-      else if (savedDark === null && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) applyDarkMode(true, false);
+      if (savedDark === '0') applyDarkMode(false, false);
+      else applyDarkMode(true, false);
     } catch {}
     if (darkModeBtn) {
       darkModeBtn.addEventListener('click', () => {
@@ -1647,6 +1937,9 @@
       });
       mobTabBtns.forEach((b) => {
         b.classList.toggle('active', b.dataset.mobTab === tab);
+      });
+      document.querySelectorAll('[data-dock-tab]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.dockTab === tab);
       });
 
       if (tab === 'home') {
@@ -4254,10 +4547,10 @@
       // تنبيه شرط القدرات >= 85
       if (res && res.qVal < 85) {
         wEl.condNote.className = 'rounded-2xl bg-rose-50 border border-rose-300 px-4 py-3 text-xs font-bold text-rose-900 flex items-start gap-2.5';
-        wEl.condText.innerHTML = 'تنبيه مهم: درجة القدرات المدخلة أقل من <strong>85</strong> — تشترط جامعة البترول تحقيق <strong>85 فأعلى</strong> في القدرات و<strong>65 فأعلى</strong> في ستيب (STEP) للتقديم.';
+        wEl.condText.innerHTML = 'تنبيه مهم: درجة القدرات المدخلة أقل من <strong>85</strong> — تشترط جامعة البترول تحقيق <strong>85 فأعلى</strong> في القدرات و<strong>55 فأعلى</strong> في ستيب (STEP) للتقديم.';
       } else {
         wEl.condNote.className = 'rounded-2xl bg-amber-50 border border-amber-200/80 px-4 py-3 text-xs font-bold text-amber-900 flex items-start gap-2.5';
-        wEl.condText.innerHTML = 'تذكير: للتقديم على الجامعة يجب تحقيق درجة <strong>85 فأعلى</strong> في القدرات، و<strong>65 فأعلى</strong> في اختبار ستيب (STEP).';
+        wEl.condText.innerHTML = 'تذكير: للتقديم على الجامعة يجب تحقيق درجة <strong>85 فأعلى</strong> في القدرات، و<strong>55 فأعلى</strong> في اختبار ستيب (STEP).';
       }
 
       // حساب عدد التخصصات المؤهل لها
@@ -4669,6 +4962,602 @@
     setCap(state.maxCap, true);
     renderMocksGrid();
     applyHashRoute();
+
+
+    // ==================== 100X ENGINE: Spotlight, Toast, Sound, Confetti ====================
+    document.addEventListener('pointermove', (e) => {
+      const card = e.target && e.target.closest ? e.target.closest('.bento-card') : null;
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    }, { passive: true });
+
+    // Mobile Floating Glass Dock
+    document.querySelectorAll('[data-dock-tab]').forEach((b) => {
+      b.addEventListener('click', () => switchTab(b.dataset.dockTab));
+    });
+
+    // Toast Notification
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('nabthatiToast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    // Subtle Web Audio Sound Effects
+    let soundEnabled = true;
+    try { soundEnabled = localStorage.getItem('nabthati_sound') !== '0'; } catch {}
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    if (soundToggleBtn) {
+      soundToggleBtn.textContent = soundEnabled ? '🔊' : '🔇';
+      soundToggleBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundToggleBtn.textContent = soundEnabled ? '🔊' : '🔇';
+        try { localStorage.setItem('nabthati_sound', soundEnabled ? '1' : '0'); } catch {}
+        showToast(soundEnabled ? 'تم تفعيل الأصوات التفاعلية 🔊' : 'تم كتم الأصوات 🔇');
+      });
+    }
+
+    let audioCtx = null;
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === 'correct') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.11);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now); osc.stop(now + 0.17);
+        } else if (type === 'wrong') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now); osc.stop(now + 0.17);
+        } else if (type === 'win') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.start(now); osc.stop(now + 0.44);
+        }
+      } catch {}
+    }
+
+    // Lightweight Confetti Celebration
+    function launchConfetti() {
+      const c = document.getElementById('confettiCanvas');
+      if (!c) return;
+      c.classList.remove('hidden');
+      const dpr = window.devicePixelRatio || 1;
+      const W = window.innerWidth, H = window.innerHeight;
+      c.width = W * dpr; c.height = H * dpr;
+      const ctx = c.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const colors = ['#10b981', '#fbbf24', '#6366f1', '#38bdf8', '#f43f5e'];
+      const parts = Array.from({ length: 75 }, () => ({
+        x: Math.random() * W,
+        y: -20 - Math.random() * 140,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4.5,
+        r: 4 + Math.random() * 5,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 10,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, W, H);
+        parts.forEach((p) => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.6);
+          ctx.restore();
+        });
+        if (++frames < 110) requestAnimationFrame(tick);
+        else { ctx.clearRect(0, 0, W, H); c.classList.add('hidden'); }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // ==================== Study Streak & Solved Tracker ====================
+    function updateStreakAndSolved() {
+      const today = new Date().toISOString().slice(0, 10);
+      let data = { streak: 1, lastDate: today, solved: 0 };
+      try {
+        const raw = JSON.parse(localStorage.getItem('nabthati_streak_v1') || 'null');
+        if (raw && raw.lastDate) {
+          const diffDays = Math.round((new Date(today) - new Date(raw.lastDate)) / 86400000);
+          if (diffDays === 0) data = raw;
+          else if (diffDays === 1) data = { streak: (raw.streak || 1) + 1, lastDate: today, solved: raw.solved || 0 };
+          else data = { streak: 1, lastDate: today, solved: raw.solved || 0 };
+        }
+        // Estimate solved questions from saved mock + lessons
+        let totalSolved = 0;
+        const lastF1 = getLastAttempt('f1');
+        if (lastF1) totalSolved += 110;
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.startsWith('nabthati_physics_best_') || k.startsWith('nabthati_formula_best_'))) {
+            try {
+              const v = JSON.parse(localStorage.getItem(k) || 'null');
+              if (v && v.total) totalSolved += Number(v.total) || 0;
+            } catch {}
+          }
+        }
+        data.solved = Math.max(data.solved || 0, totalSolved);
+        localStorage.setItem('nabthati_streak_v1', JSON.stringify(data));
+      } catch {}
+
+      const streakEl = document.getElementById('homeStreakPill');
+      if (streakEl) streakEl.textContent = `🔥 سلسلة المذاكرة: ${data.streak} ${data.streak === 1 ? 'يوم' : (data.streak <= 10 ? 'أيام' : 'يوماً')}`;
+      const solvedEl = document.getElementById('homeSolvedPill');
+      if (solvedEl) solvedEl.textContent = `${data.solved} سؤال محلول`;
+    }
+
+    // ==================== Radar Chart (رادار مستواك في المواد) ====================
+    function drawHomeRadar() {
+      const canvas = document.getElementById('homeRadarCanvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const W = 320, H = 220;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const subjects = ['المهارات', 'الرياضيات', 'الفيزياء', 'الكيمياء', 'الأحياء'];
+      const lastF1 = getLastAttempt('f1');
+      let values = [0.65, 0.72, 0.58, 0.7, 0.75];
+      let hasRealData = false;
+
+      if (lastF1 && lastF1.bySubject) {
+        hasRealData = true;
+        values = subjects.map((s) => {
+          const d = lastF1.bySubject[s];
+          return d && d.total > 0 ? clamp(d.correct / d.total, 0.08, 1) : 0.5;
+        });
+      }
+
+      const cx = W / 2, cy = H / 2 + 6, R = 74;
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(148,163,184,0.2)' : 'rgba(15,23,42,0.12)';
+      const labelColor = isDark ? '#cbd5e1' : '#334155';
+
+      // Draw 4 concentric pentagons
+      for (let lvl = 1; lvl <= 4; lvl++) {
+        const r = (R * lvl) / 4;
+        ctx.beginPath();
+        subjects.forEach((_, i) => {
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / subjects.length;
+          const x = cx + r * Math.cos(ang), y = cy + r * Math.sin(ang);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // Draw axes + labels
+      ctx.font = '700 11px "IBM Plex Sans Arabic", Tajawal, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      subjects.forEach((s, i) => {
+        const ang = -Math.PI / 2 + (i * 2 * Math.PI) / subjects.length;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+        ctx.strokeStyle = gridColor;
+        ctx.stroke();
+
+        const lx = cx + (R + 22) * Math.cos(ang);
+        const ly = cy + (R + 16) * Math.sin(ang);
+        ctx.fillStyle = labelColor;
+        ctx.fillText(hasRealData ? `${s} ${Math.round(values[i] * 100)}%` : s, lx, ly);
+      });
+
+      // Draw data polygon
+      ctx.beginPath();
+      values.forEach((v, i) => {
+        const ang = -Math.PI / 2 + (i * 2 * Math.PI) / subjects.length;
+        const x = cx + R * v * Math.cos(ang), y = cy + R * v * Math.sin(ang);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = hasRealData ? 'rgba(16, 185, 129, 0.28)' : 'rgba(99, 102, 241, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = hasRealData ? '#10b981' : '#6366f1';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Update advice
+      const advText = document.getElementById('homeRadarAdviceText');
+      const advBtn = document.getElementById('homeRadarAdviceBtn');
+      if (advText && advBtn && hasRealData) {
+        let minIdx = 0;
+        for (let i = 1; i < values.length; i++) if (values[i] < values[minIdx]) minIdx = i;
+        const weakest = subjects[minIdx];
+        advText.textContent = `أكثر مادة تقدر ترفع درجتك فيها حالياً: ${weakest} (${Math.round(values[minIdx] * 100)}%) — ركّز عليها!`;
+        advBtn.textContent = weakest === 'الفيزياء' || weakest === 'الرياضيات' ? 'تدرّب الآن ←' : 'راجع أخطاءك ←';
+        advBtn.dataset.navTarget = (weakest === 'الفيزياء' || weakest === 'الرياضيات') ? 'physics' : 'mocks';
+      }
+    }
+
+    // ==================== Smart Study Checklist ====================
+    const CHECKLIST_KEY = 'nabthati_checklist_v1';
+    const STUDY_TASKS = [
+      { id: 'mock_f1', label: 'إكمال محاكي الفترة الأولى (110 أسئلة)', tab: 'mocks' },
+      { id: 'phys_drills', label: 'التدرّب على 3 دروس من الفيزياء التفاعلية', tab: 'physics' },
+      { id: 'speed_60', label: 'كسر حاجز 8 نقاط في تحدّي الـ 60 ثانية للقوانين', tab: 'formulas' },
+      { id: 'kfupm_prefs', label: 'حساب موزونتك وترتيب رغبات جامعة البترول', tab: 'weighted' }
+    ];
+    let checklistState = {};
+    try { checklistState = JSON.parse(localStorage.getItem(CHECKLIST_KEY) || '{}') || {}; } catch {}
+
+    function renderStudyChecklist() {
+      // Auto-check completed milestones
+      if (hasCompletedMock('f1')) checklistState.mock_f1 = true;
+      if (wState && Array.isArray(wState.prefs) && wState.prefs.length > 0) checklistState.kfupm_prefs = true;
+      const hiSpeed = parseInt(localStorage.getItem('nabthati_speed_high') || '0', 10);
+      if (hiSpeed >= 8) checklistState.speed_60 = true;
+
+      const wrap = document.getElementById('studyChecklistItems');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      let done = 0;
+      STUDY_TASKS.forEach((task) => {
+        const isDone = !!checklistState[task.id];
+        if (isDone) done++;
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between gap-3 p-3 rounded-2xl border transition ${isDone ? 'bg-emerald-50/70 border-emerald-200/80' : 'bg-slate-50 border-slate-200/70'}`;
+        row.innerHTML = `
+          <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+            <input type="checkbox" ${isDone ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 rounded cursor-pointer shrink-0" />
+            <span class="text-xs sm:text-sm font-bold truncate ${isDone ? 'line-through text-slate-400' : 'text-slate-800'}">${task.label}</span>
+          </label>
+          <button type="button" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-white dark:bg-slate-800 border border-slate-200 text-emerald-700 hover:bg-emerald-600 hover:text-white transition shrink-0 cursor-pointer">افتح</button>
+        `;
+        row.querySelector('input').addEventListener('change', (e) => {
+          checklistState[task.id] = e.target.checked;
+          try { localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checklistState)); } catch {}
+          if (e.target.checked) playSound('correct');
+          renderStudyChecklist();
+        });
+        row.querySelector('button').addEventListener('click', () => switchTab(task.tab));
+        wrap.appendChild(row);
+      });
+      const pct = Math.round((done / STUDY_TASKS.length) * 100);
+      const badge = document.getElementById('checklistPctBadge');
+      const bar = document.getElementById('checklistProgressBar');
+      if (badge) badge.textContent = `${pct}%`;
+      if (bar) bar.style.width = `${pct}%`;
+    }
+
+    // ==================== Mock Result -> Weighted GPA Bridge ====================
+    const sendMockToWeightedBtn = document.getElementById('sendMockToWeightedBtn');
+    if (sendMockToWeightedBtn) {
+      sendMockToWeightedBtn.addEventListener('click', () => {
+        const pred = parseFloat(document.getElementById('resPredictedScore').textContent);
+        const sci = parseFloat(document.getElementById('resSciScore').textContent);
+        const skills = parseFloat(document.getElementById('resSkillsScore').textContent);
+        if (Number.isFinite(pred)) {
+          wState.tahsiliTotal = String(Math.round(pred));
+          if (Number.isFinite(sci)) wState.sci = String(Math.round(sci));
+          if (Number.isFinite(skills)) wState.skills = String(Math.round(skills));
+          if (!wState.qudurat) wState.qudurat = '95';
+          switchTab('weighted');
+          showToast(`تم نقل درجتك المتوقعة (${Math.round(pred)}) لحاسبة موزونات البترول 🎓`);
+        } else {
+          showToast('انتظر لحظة حتى تكتمل حسبة الدرجة أولاً ⏳');
+        }
+      });
+    }
+
+    // ==================== Command Palette (Ctrl+K) ====================
+    const cmdModal = document.getElementById('cmdPaletteModal');
+    const cmdInput = document.getElementById('cmdSearchInput');
+    const cmdList = document.getElementById('cmdResultsList');
+
+    function getCmdItems() {
+      const items = [
+        { icon: '🏠', title: 'الرئيسية ولوحة التحكم', sub: 'العد التنازلي + الرادار + المهام', run: () => switchTab('home') },
+        { icon: '📝', title: 'محاكي الفترة الأولى (110 أسئلة)', sub: 'اختبار كامل بتقييم 3PL-IRT', run: () => switchTab('mocks') },
+        { icon: '📊', title: 'حاسبة الدرجة والمنحنى', sub: 'التوزيع الطبيعي والانحراف المعياري', run: () => switchTab('calc') },
+        { icon: '⚡', title: 'دروس المواد (الفيزياء والرياضيات)', sub: 'تدريب تفاعلي برسومات SVG وشرح فوري', run: () => switchTab('physics') },
+        { icon: '📏', title: 'القوانين والمتطابقات', sub: 'تدريب سريع + تحدّي الـ 60 ثانية', run: () => switchTab('formulas') },
+        { icon: '🎓', title: 'حاسبة موزونات جامعة البترول (34 تخصصاً)', sub: 'حساب الموزونة وترتيب الرغبات', run: () => switchTab('weighted') },
+        { icon: '✏️', title: 'فتح سبورة المسوّدة الشفافة', sub: 'ارسم واحسب فوق أي صفحة', run: () => openScratchpad() },
+        { icon: '🌓', title: 'تبديل الوضع الليلي / النهاري', sub: 'تغيير مظهر المنصة فوراً', run: () => darkModeBtn && darkModeBtn.click() }
+      ];
+      KFUPM_MAJORS.forEach((m) => {
+        items.push({
+          icon: '🎓',
+          title: `${m.name} (${m.code})`,
+          sub: `${m.college || 'جامعة البترول'} • موزونة 2026: ${m.min}`,
+          run: () => {
+            wState.search = m.code;
+            wEl.searchInput.value = m.code;
+            switchTab('weighted');
+          }
+        });
+      });
+      return items;
+    }
+
+    function renderCmdResults(q = '') {
+      if (!cmdList) return;
+      const query = q.trim().toLowerCase();
+      const all = getCmdItems();
+      const filtered = query ? all.filter((it) => (it.title + ' ' + it.sub).toLowerCase().includes(query)).slice(0, 12) : all.slice(0, 8);
+      cmdList.innerHTML = '';
+      if (filtered.length === 0) {
+        cmdList.innerHTML = '<div class="p-4 text-center text-xs font-bold text-slate-500">لا توجد نتائج مطابقة</div>';
+        return;
+      }
+      filtered.forEach((it) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-900/30 flex items-center gap-3 transition cursor-pointer';
+        b.innerHTML = `<span class="text-lg shrink-0">${it.icon}</span><div class="min-w-0"><div class="text-sm font-extrabold text-slate-900 dark:text-white truncate">${it.title}</div><div class="text-[11px] font-bold text-slate-500 truncate">${it.sub}</div></div>`;
+        b.addEventListener('click', () => { closeCmdPalette(); it.run(); });
+        cmdList.appendChild(b);
+      });
+    }
+
+    function openCmdPalette() {
+      if (!cmdModal) return;
+      cmdModal.classList.remove('hidden');
+      cmdInput.value = '';
+      renderCmdResults('');
+      setTimeout(() => cmdInput.focus(), 30);
+    }
+    function closeCmdPalette() {
+      if (cmdModal) cmdModal.classList.add('hidden');
+    }
+    const openCmdBtn = document.getElementById('openCmdPaletteBtn');
+    if (openCmdBtn) openCmdBtn.addEventListener('click', openCmdPalette);
+    const closeCmdBtn = document.getElementById('closeCmdPaletteBtn');
+    if (closeCmdBtn) closeCmdBtn.addEventListener('click', closeCmdPalette);
+    if (cmdModal) cmdModal.addEventListener('click', (e) => { if (e.target === cmdModal) closeCmdPalette(); });
+    if (cmdInput) cmdInput.addEventListener('input', (e) => renderCmdResults(e.target.value));
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (cmdModal && cmdModal.classList.contains('hidden')) openCmdPalette();
+        else closeCmdPalette();
+      } else if (e.key === 'Escape' && cmdModal && !cmdModal.classList.contains('hidden')) {
+        closeCmdPalette();
+      }
+    });
+
+    // ==================== Transparent Scratchpad Overlay (سبورة المسوّدة) ====================
+    const scratchOverlay = document.getElementById('scratchpadOverlay');
+    const scratchCanvas = document.getElementById('scratchpadCanvas');
+    let scratchCtx = null;
+    let scratchDrawing = false;
+    let scratchColor = '#10b981';
+    let scratchEraser = false;
+
+    function initScratchCanvas() {
+      if (!scratchCanvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const W = window.innerWidth, H = window.innerHeight;
+      if (scratchCanvas.width !== W * dpr || scratchCanvas.height !== H * dpr) {
+        scratchCanvas.width = W * dpr;
+        scratchCanvas.height = H * dpr;
+      }
+      scratchCtx = scratchCanvas.getContext('2d');
+      scratchCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      scratchCtx.lineCap = 'round';
+      scratchCtx.lineJoin = 'round';
+    }
+    function openScratchpad() {
+      if (!scratchOverlay) return;
+      scratchOverlay.classList.remove('hidden');
+      initScratchCanvas();
+    }
+    function closeScratchpad() {
+      if (scratchOverlay) scratchOverlay.classList.add('hidden');
+    }
+
+    document.querySelectorAll('[data-open-scratchpad]').forEach((b) => b.addEventListener('click', openScratchpad));
+    const scratchCloseBtn = document.getElementById('scratchCloseBtn');
+    if (scratchCloseBtn) scratchCloseBtn.addEventListener('click', closeScratchpad);
+    const scratchClearBtn = document.getElementById('scratchClearBtn');
+    if (scratchClearBtn) {
+      scratchClearBtn.addEventListener('click', () => {
+        if (scratchCtx && scratchCanvas) scratchCtx.clearRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+      });
+    }
+    const scratchEraserBtn = document.getElementById('scratchEraserBtn');
+    if (scratchEraserBtn) {
+      scratchEraserBtn.addEventListener('click', () => {
+        scratchEraser = !scratchEraser;
+        scratchEraserBtn.classList.toggle('bg-amber-400', scratchEraser);
+        scratchEraserBtn.classList.toggle('text-slate-900', scratchEraser);
+      });
+    }
+    document.querySelectorAll('[data-pen-color]').forEach((b) => {
+      b.addEventListener('click', () => {
+        scratchEraser = false;
+        if (scratchEraserBtn) scratchEraserBtn.classList.remove('bg-amber-400', 'text-slate-900');
+        scratchColor = b.dataset.penColor;
+        document.querySelectorAll('[data-pen-color]').forEach((x) => x.classList.remove('ring-2', 'ring-white'));
+        b.classList.add('ring-2', 'ring-white');
+      });
+    });
+
+    if (scratchCanvas) {
+      scratchCanvas.addEventListener('pointerdown', (e) => {
+        if (!scratchCtx) initScratchCanvas();
+        scratchDrawing = true;
+        scratchCanvas.setPointerCapture(e.pointerId);
+        scratchCtx.beginPath();
+        scratchCtx.moveTo(e.clientX, e.clientY);
+      });
+      scratchCanvas.addEventListener('pointermove', (e) => {
+        if (!scratchDrawing || !scratchCtx) return;
+        scratchCtx.globalCompositeOperation = scratchEraser ? 'destination-out' : 'source-over';
+        scratchCtx.strokeStyle = scratchColor;
+        scratchCtx.lineWidth = scratchEraser ? 26 : 3.2;
+        scratchCtx.lineTo(e.clientX, e.clientY);
+        scratchCtx.stroke();
+      });
+      const stopDraw = () => { scratchDrawing = false; };
+      scratchCanvas.addEventListener('pointerup', stopDraw);
+      scratchCanvas.addEventListener('pointercancel', stopDraw);
+    }
+
+    // ==================== 60-Second Formulas Speed Challenge ====================
+    const speedView = document.getElementById('speedChallengeView');
+    const speedPlayCard = document.getElementById('speedPlayCard');
+    const speedEndCard = document.getElementById('speedEndCard');
+    let speedTimer = null;
+    let speedState = { pool: [], idx: 0, sec: 60, score: 0, combo: 0, maxCombo: 0, answered: 0, correct: 0 };
+
+    function updateSpeedHighScoreUI() {
+      const hi = parseInt(localStorage.getItem('nabthati_speed_high') || '0', 10);
+      const b = document.getElementById('speedHighScoreBadge');
+      if (b) b.textContent = String(hi);
+    }
+    updateSpeedHighScoreUI();
+
+    async function startSpeedChallenge() {
+      if (!formulasState.sets) await loadFormulasSets();
+      const pool = [];
+      (formulasState.sets || []).forEach((s) => {
+        (s.questions || []).forEach((q) => pool.push({ ...q, setTitle: s.title }));
+      });
+      if (pool.length === 0) { showToast('لا توجد أسئلة قوانين متاحة حالياً'); return; }
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      speedState = { pool, idx: 0, sec: 60, score: 0, combo: 0, maxCombo: 0, answered: 0, correct: 0 };
+      formulasListView.classList.add('hidden');
+      formulasQuizView.classList.add('hidden');
+      formulasResultView.classList.add('hidden');
+      speedEndCard.classList.add('hidden');
+      speedPlayCard.classList.remove('hidden');
+      speedView.classList.remove('hidden');
+      renderSpeedQuestion();
+      clearInterval(speedTimer);
+      document.getElementById('speedTimerPill').textContent = '01:00';
+      document.getElementById('speedTimeBar').style.width = '100%';
+      speedTimer = setInterval(() => {
+        speedState.sec--;
+        const s = Math.max(0, speedState.sec);
+        document.getElementById('speedTimerPill').textContent = `00:${String(s).padStart(2, '0')}`;
+        document.getElementById('speedTimeBar').style.width = `${(s / 60) * 100}%`;
+        if (s <= 0) finishSpeedChallenge();
+      }, 1000);
+    }
+
+    function renderSpeedQuestion() {
+      const q = speedState.pool[speedState.idx % speedState.pool.length];
+      document.getElementById('speedScoreVal').textContent = String(speedState.score);
+      document.getElementById('speedComboVal').textContent = String(speedState.combo);
+      document.getElementById('speedTopicBadge').textContent = q.topic || q.setTitle || 'قانون';
+      document.getElementById('speedQuestionText').innerHTML = formatMathText(q.question);
+      const list = document.getElementById('speedOptionsList');
+      list.innerHTML = '';
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'p-4 rounded-2xl border border-slate-200 bg-slate-50 hover:border-emerald-500 hover:bg-emerald-50/40 font-bold text-right transition cursor-pointer';
+        btn.innerHTML = formatMathText(opt);
+        btn.addEventListener('click', () => {
+          speedState.answered++;
+          if (i === q.answer) {
+            speedState.correct++;
+            speedState.combo++;
+            if (speedState.combo > speedState.maxCombo) speedState.maxCombo = speedState.combo;
+            speedState.score += 1 + Math.floor(speedState.combo / 3);
+            playSound('correct');
+            btn.classList.add('border-emerald-500', 'bg-emerald-50', 'pop-correct');
+          } else {
+            speedState.combo = 0;
+            playSound('wrong');
+            btn.classList.add('border-rose-500', 'bg-rose-50', 'shake-wrong');
+          }
+          speedState.idx++;
+          setTimeout(renderSpeedQuestion, 220);
+        });
+        list.appendChild(btn);
+      });
+      renderKaTeXIn(speedPlayCard);
+    }
+
+    function finishSpeedChallenge() {
+      clearInterval(speedTimer);
+      speedPlayCard.classList.add('hidden');
+      speedEndCard.classList.remove('hidden');
+      const acc = speedState.answered > 0 ? Math.round((speedState.correct / speedState.answered) * 100) : 0;
+      document.getElementById('speedFinalScore').textContent = String(speedState.score);
+      document.getElementById('speedFinalMaxCombo').textContent = String(speedState.maxCombo);
+      document.getElementById('speedFinalAcc').textContent = `${acc}%`;
+      const prevHi = parseInt(localStorage.getItem('nabthati_speed_high') || '0', 10);
+      if (speedState.score > prevHi) {
+        try { localStorage.setItem('nabthati_speed_high', String(speedState.score)); } catch {}
+        updateSpeedHighScoreUI();
+        launchConfetti();
+        playSound('win');
+        showToast(`رقم قياسي جديد في تحدّي الـ 60 ثانية: ${speedState.score} نقطة! 🏆`);
+      }
+      renderStudyChecklist();
+    }
+
+    const startSpeedBtn = document.getElementById('startSpeedChallengeBtn');
+    if (startSpeedBtn) startSpeedBtn.addEventListener('click', startSpeedChallenge);
+    const speedRetryBtn = document.getElementById('speedRetryBtn');
+    if (speedRetryBtn) speedRetryBtn.addEventListener('click', startSpeedChallenge);
+    const exitSpeed = () => {
+      clearInterval(speedTimer);
+      speedView.classList.add('hidden');
+      formulasListView.classList.remove('hidden');
+    };
+    const exitSpeedBtn = document.getElementById('exitSpeedBtn');
+    if (exitSpeedBtn) exitSpeedBtn.addEventListener('click', exitSpeed);
+    const speedBackBtn = document.getElementById('speedBackBtn');
+    if (speedBackBtn) speedBackBtn.addEventListener('click', exitSpeed);
+    const speedShareBtn = document.getElementById('speedShareBtn');
+    if (speedShareBtn) {
+      speedShareBtn.addEventListener('click', () => {
+        const text = `تحدّي الـ 60 ثانية للقوانين في منصة نبذتي ⚡\n🏆 النقاط: ${speedState.score} | 🔥 أطول Combo: ${speedState.maxCombo}\nتقدر تكسر رقمي؟\n${window.location.origin}${window.location.pathname}#formulas`;
+        copyWithFeedback(speedShareBtn, text, 'نسخ نتيجتي في التحدّي 📋');
+      });
+    }
+
+    // Hook dashboard widgets on load & tab switch
+    updateStreakAndSolved();
+    drawHomeRadar();
+    renderStudyChecklist();
+    window.addEventListener('load', () => {
+      updateStreakAndSolved();
+      drawHomeRadar();
+      renderStudyChecklist();
+    });
 
     window.__nabthatiReady = true;
   </script>

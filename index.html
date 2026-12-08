@@ -79,6 +79,7 @@
     body.focus-mode #forSaleBanner { display: none !important; }
     body.focus-mode main { padding-top: 1.25rem; }
     .katex { direction: ltr; unicode-bidi: isolate; font-size: 1.08em; }
+    svg, svg text, svg tspan { direction: ltr !important; unicode-bidi: isolate !important; }
 
     /* Bento Card System */
     .bento-card {
@@ -196,7 +197,7 @@
       border-color: rgba(148, 163, 184, 0.14) !important;
     }
     html.dark footer { background-color: rgba(15, 23, 42, 0.92) !important; border-color: #1e293b !important; }
-    html.dark .bg-slate-50, html.dark .bg-slate-50\/70 { background-color: #0f172a !important; border-color: #24324a !important; }
+    html.dark .bg-slate-50, html.dark .bg-slate-50\/70, html.dark .bg-slate-50\/50 { background-color: rgba(15, 23, 42, 0.72) !important; border-color: #24324a !important; }
     html.dark .bg-slate-100 { background-color: #1e293b !important; color: #e2e8f0 !important; }
     html.dark .text-slate-900, html.dark .text-slate-800 { color: #f8fafc !important; }
     html.dark .text-slate-700, html.dark .text-slate-600 { color: #cbd5e1 !important; }
@@ -352,6 +353,107 @@
 
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col antialiased selection:bg-emerald-200 selection:text-emerald-950">
+  <!-- ==================== شاشة قفل الموقع (Site Lock Overlay) ==================== -->
+  <div id="siteLockedOverlay" role="dialog" aria-modal="true" aria-labelledby="siteLockedTitle"
+       class="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-[#060a14] text-slate-100 overflow-y-auto"
+       style="background-image: radial-gradient(ellipse 70% 50% at 20% 0%, rgba(16,185,129,0.22), transparent 60%), radial-gradient(ellipse 60% 45% at 85% 100%, rgba(99,102,241,0.18), transparent 60%);">
+    <div class="w-full max-w-lg rounded-3xl border border-slate-700/60 bg-slate-900/85 backdrop-blur-2xl p-7 sm:p-9 text-center shadow-2xl space-y-6">
+      <div class="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center text-3xl shadow-lg shadow-emerald-600/30">
+        🔒
+      </div>
+
+      <div class="space-y-2.5">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 text-xs font-extrabold">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          المنصة مقفلة حالياً
+        </span>
+        <h1 id="siteLockedTitle" class="text-2xl sm:text-3xl font-black text-white leading-snug">
+          الموقع مقفل مؤقتاً
+        </h1>
+        <p class="text-sm text-slate-300 leading-relaxed font-medium">
+          منصة <strong class="text-emerald-400">التحصيلي المبكر (نبذتي)</strong> مقفلة في الوقت الحالي. للمزيد من التفاصيل أو للتواصل المباشر، تواصل معنا عبر التليجرام.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+        <a href="https://t.me/mqwwsk" target="_blank" rel="noopener noreferrer"
+           class="w-full sm:w-auto px-6 py-3 rounded-full text-sm font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">
+          <span>تواصل عبر التليجرام</span>
+          <bdi dir="ltr">@mqwwsk</bdi>
+        </a>
+        <a href="https://t.me/KFUPMCD" target="_blank" rel="noopener noreferrer"
+           class="w-full sm:w-auto px-5 py-3 rounded-full text-sm font-extrabold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition flex items-center justify-center gap-2">
+          <span>قروب المنصة</span>
+          <bdi dir="ltr">@KFUPMCD</bdi>
+        </a>
+      </div>
+
+      <!-- خيار فتح الموقع بكود (للمالك أو المعاينة الخاصة) -->
+      <div class="pt-4 border-t border-slate-800/90 space-y-3">
+        <button id="toggleUnlockFormBtn" type="button" class="text-xs font-bold text-slate-400 hover:text-emerald-400 transition cursor-pointer">
+          لديك كود دخول؟ اضغط هنا 🔑
+        </button>
+        <form id="siteUnlockForm" class="hidden flex items-center gap-2 max-w-xs mx-auto">
+          <input id="siteUnlockInput" type="password" placeholder="أدخل كود الدخول..." dir="ltr"
+                 class="w-full px-4 py-2 rounded-full bg-slate-950 border border-slate-700 text-sm font-bold text-white text-center focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button type="submit" class="px-4 py-2 rounded-full text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white transition shrink-0 cursor-pointer">
+            دخول
+          </button>
+        </form>
+        <p id="siteUnlockError" class="hidden text-xs font-bold text-rose-400">الكود غير صحيح، حاول مرة أخرى.</p>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // غيّر القيمة إلى false لفتح الموقع للجميع، أو true لإقفاله
+      var SITE_LOCKED = true;
+      // كود دخول خاص بك لمعاينة الموقع وهو مقفل (تقدر تغيّره من هنا)
+      var OWNER_UNLOCK_CODE = 'NABTHATI2027';
+
+      var overlay = document.getElementById('siteLockedOverlay');
+      if (!overlay) return;
+
+      var isUnlockedLocally = false;
+      try { isUnlockedLocally = sessionStorage.getItem('nabthati_site_unlocked') === '1'; } catch (e) {}
+
+      if (!SITE_LOCKED || isUnlockedLocally) {
+        overlay.remove();
+        return;
+      }
+
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+
+      var toggleBtn = document.getElementById('toggleUnlockFormBtn');
+      var form = document.getElementById('siteUnlockForm');
+      var input = document.getElementById('siteUnlockInput');
+      var errEl = document.getElementById('siteUnlockError');
+
+      if (toggleBtn && form) {
+        toggleBtn.addEventListener('click', function () {
+          form.classList.toggle('hidden');
+          if (!form.classList.contains('hidden') && input) input.focus();
+        });
+      }
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var val = (input ? input.value : '').trim();
+          if (val === OWNER_UNLOCK_CODE) {
+            try { sessionStorage.setItem('nabthati_site_unlocked', '1'); } catch (ex) {}
+            document.documentElement.style.overflow = '';
+            document.body.style.overflow = '';
+            overlay.remove();
+          } else if (errEl) {
+            errEl.classList.remove('hidden');
+          }
+        });
+      }
+    })();
+  </script>
+
   <div class="watermark-bg" aria-hidden="true"></div>
   <noscript><div style="background:#fef3c7;color:#78350f;padding:12px 16px;text-align:center;font-weight:700">هذا الموقع يحتاج تفعيل JavaScript ليعمل.</div></noscript>
   <div id="loadErrorBanner" role="alert" style="display:none;position:sticky;top:0;z-index:60;background:#fee2e2;color:#7f1d1d;padding:12px 16px;text-align:center;font-weight:700;font-size:14px;border-bottom:1px solid #fca5a5">
@@ -1526,7 +1628,7 @@
           <!-- تنبيه شروط الجامعة -->
           <div id="kfupmConditionNote" class="rounded-2xl bg-amber-50 border border-amber-200/80 px-4 py-3 text-xs font-bold text-amber-900 flex items-start gap-2.5">
             <span class="text-base leading-none shrink-0">⚠️</span>
-            <span id="kfupmConditionText">تذكير: للتقديم على الجامعة يجب تحقيق درجة <strong>85 فأعلى</strong> في القدرات، و<strong>65 فأعلى</strong> في اختبار ستيب (STEP).</span>
+            <span id="kfupmConditionText">تذكير: للتقديم على الجامعة يجب تحقيق درجة <strong>85 فأعلى</strong> في القدرات، و<strong>55 فأعلى</strong> في اختبار ستيب (STEP).</span>
           </div>
 
           <!-- حقل القدرات (مشترك) -->
@@ -2177,7 +2279,7 @@
       if (!str) return '';
       return String(str).split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/g).map((part) => {
         if (part.startsWith('$') && part.endsWith('$')) return part.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const safePart = part.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const safePart = part.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\*\*([^*]+?)\*\*/g, '<strong class="font-black text-emerald-600 dark:text-emerald-400">$1</strong>');
         return safePart.replace(/[^\u0600-\u06FF«»]+/g, (chunk) => {
           const leadMatch = chunk.match(/^[\s:؛،؟.!]+/);
           const lead = leadMatch ? leadMatch[0] : '';

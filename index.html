@@ -349,10 +349,69 @@
       cursor: crosshair;
       touch-action: none;
     }
+
+    /* 100X Scroll Progress Bar */
+    #scrollProgressBar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 95;
+      background: linear-gradient(90deg, #10b981, #06b6d4, #6366f1);
+      transition: width 0.12s linear;
+      pointer-events: none;
+    }
+
+    /* Tactile Button Press */
+    button:active:not(:disabled) { transform: scale(0.98); }
+
+    /* Option Elimination (Strike-through) */
+    .option-eliminated {
+      opacity: 0.45 !important;
+      text-decoration: line-through;
+      filter: grayscale(0.4);
+    }
+    .elim-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    /* Subtle Aurora Ambient Animation */
+    @keyframes auroraFloat {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .aurora-border {
+      position: relative;
+    }
+    .aurora-border::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(120deg, rgba(16,185,129,0.5), rgba(14,165,233,0.35), rgba(99,102,241,0.45), rgba(16,185,129,0.5));
+      background-size: 250% 250%;
+      animation: auroraFloat 8s ease infinite;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
   </style>
 
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col antialiased selection:bg-emerald-200 selection:text-emerald-950">
+  <div id="scrollProgressBar" aria-hidden="true"></div>
   <!-- ==================== شاشة قفل الموقع (Site Lock Overlay) ==================== -->
   <div id="siteLockedOverlay" role="dialog" aria-modal="true" aria-labelledby="siteLockedTitle"
        class="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-[#060a14] text-slate-100 overflow-y-auto"
@@ -679,13 +738,13 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
               </svg>
             </div>
-            <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-extrabold border border-indigo-200/70">110 أسئلة • IRT</span>
+            <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-extrabold border border-indigo-200/70">110 أسئلة • معيار موحّد</span>
           </div>
 
           <div class="relative z-10 space-y-1.5">
             <h2 class="text-xl sm:text-2xl font-black text-slate-900">المحاكيات الإلكترونية المطوّرة</h2>
             <p class="text-xs sm:text-sm text-slate-500 font-medium leading-relaxed">
-              محاكاة مطابقة لتوزيع الاختبار الرسمي مع ترجيح ذكي لصعوبة كل سؤال ومقارنة فورية بطلاب المنصة.
+              محاكاة مطابقة لتوزيع الاختبار الرسمي مع حسبة موحّدة (متوسط 24 • انحراف قوي)، شطب الخيارات، ومراجعة أخطائك فوراً.
             </p>
           </div>
 
@@ -710,7 +769,7 @@
           </div>
           <div class="relative z-10 space-y-1">
             <h3 class="text-lg font-black text-slate-900">حاسبة الدرجة والمنحنى</h3>
-            <p class="text-xs text-slate-500 font-medium leading-relaxed">احسب توقعك بـ 3 سيناريوهات مع التحكم بالمتوسط والانحراف المعياري.</p>
+            <p class="text-xs text-slate-500 font-medium leading-relaxed">احسب توقعك بـ 3 سيناريوهات وفق المعيار الموحّد للمنصة (متوسط 24 • انحراف قوي).</p>
           </div>
           <div class="relative z-10 flex items-center gap-1.5 text-xs font-extrabold text-teal-700">
             <span>فتح الحاسبة</span>
@@ -866,7 +925,7 @@
           <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shrink-0 shadow-sm">🎯</span>
           <div class="space-y-0.5">
             <p class="text-xs sm:text-sm font-extrabold text-emerald-900">تبي توقع أدق من الحاسبة؟ جرّب محاكي الفترة الأولى</p>
-            <p class="text-[11px] sm:text-xs font-medium text-emerald-800">الحاسبة تعطي تقديراً عاماً، أما المحاكي فيزن كل سؤال حسب صعوبته الفعلية بين الطلاب.</p>
+            <p class="text-[11px] sm:text-xs font-medium text-emerald-800">المحاكي يحسب درجتك بنفس المعيار الموحّد للحاسبة (متوسط الأخطاء 24 • انحراف قوي) مع مراجعة شاملة لأخطائك.</p>
           </div>
         </div>
         <button id="goToMockFromCalcBtn" type="button" class="px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition shrink-0 cursor-pointer">
@@ -963,36 +1022,21 @@
           </div>
 
           <div class="bento-card p-5 sm:p-6 space-y-5">
-            <div class="border-b border-slate-100 pb-3.5">
-              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">إعدادات المنحنى والانحراف المعياري</h2>
-              <p class="text-xs text-slate-500">تحكّم بمستوى صعوبة النموذج وقوة الانحراف</p>
-            </div>
-            <div class="space-y-2">
-              <span class="text-xs font-bold text-slate-500 block">مستوى صعوبة الاختبار (تقدير متوسط أخطاء الطلاب)</span>
-              <div class="grid grid-cols-3 gap-2">
-                <button type="button" data-preset="22" class="preset-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-400 transition cursor-pointer">سهل (~22)</button>
-                <button type="button" data-preset="25" class="preset-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-400 transition cursor-pointer">متوسط (~25)</button>
-                <button type="button" data-preset="29" class="preset-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-400 transition cursor-pointer">صعب (~29)</button>
+            <div class="border-b border-slate-100 pb-3.5 flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">المعيار الموحّد للمنصة</h2>
+                <p class="text-xs text-slate-500">نفس الحسبة الموحدة في الحاسبة والمحاكيات</p>
               </div>
-              <button type="button" id="siteAvgPresetBtn" class="hidden w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border border-teal-200 bg-teal-50 text-teal-700 hover:border-teal-500 transition cursor-pointer items-center justify-center gap-1.5">
-                <span>📊</span>
-                <span id="siteAvgPresetText">متوسط طلاب المحاكي</span>
-              </button>
+              <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-black border border-emerald-200/70">موّحد ✓</span>
             </div>
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label for="avgMistakesRange" class="text-sm font-bold text-slate-700">متوسط أخطاء الطلاب في الاختبار</label>
-                <span class="text-sm font-extrabold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-xl border border-teal-200/70"><span id="avgMistakesVal">25</span> خطأ</span>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 text-center">
+                <div class="text-[11px] font-bold text-slate-500">متوسط الأخطاء المعتمد</div>
+                <div class="text-lg sm:text-xl font-black text-teal-700 mt-0.5"><span id="avgMistakesVal">24</span> خطأ</div>
               </div>
-              <input id="avgMistakesRange" type="range" min="22" max="29" value="25" class="w-full teal-thumb" />
-            </div>
-            <div class="space-y-2">
-              <span class="text-sm font-bold text-slate-700 block">قوة الانحراف المعياري</span>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <button type="button" data-sd="weak" class="sd-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 transition text-center cursor-pointer">انحراف ضعيف</button>
-                <button type="button" data-sd="medium" class="sd-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-emerald-600 bg-emerald-600 text-white shadow-sm transition text-center cursor-pointer">انحراف متوسط</button>
-                <button type="button" data-sd="strong" class="sd-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 transition text-center cursor-pointer">انحراف قوي</button>
-                <button type="button" data-sd="mock" class="sd-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 transition text-center cursor-pointer">المحاكي 📊</button>
+              <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 text-center">
+                <div class="text-[11px] font-bold text-slate-500">قوة الانحراف المعياري</div>
+                <div class="text-lg sm:text-xl font-black text-emerald-700 mt-0.5">انحراف قوي</div>
               </div>
             </div>
             <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-3">
@@ -1094,7 +1138,7 @@
           <p><strong>• معيار (Z):</strong> يوضح كم تبعد درجتك عن متوسط بقية المختبرين (كلما زاد الرقم الموجب كنت ضمن نسبة أعلى من الطلاب).</p>
           <p><strong>• هذه الحاسبة تقدير وليست نتيجة رسمية:</strong> تحوّل عدد أخطائك إلى درجة تقديرية باستخدام نموذج التوزيع الطبيعي وبوزن 75% للقسم العلمي و25% لقسم المهارات. هذه تقديرات خاصة بالمنصة وليست أرقاماً منشورة من «قياس».</p>
           <p><strong>• الأسئلة المشكوك فيها:</strong> تظهر ثلاث حالات: المتفائل (كلها صح)، والمتوقع (نصفها صح)، وأسوأ احتمال (كلها خطأ).</p>
-          <p><strong>• الفرق بين الحاسبة والمحاكيات:</strong> الحاسبة تعتمد على متوسط أخطاء الطلاب الذي تحدده أنت، أما المحاكيات فتزن كل سؤال حسب صعوبته الفعلية، لذا قد تختلف الدرجتان قليلاً لنفس عدد الأخطاء.</p>
+          <p><strong>• الحسبة الموحّدة بين الحاسبة والمحاكيات:</strong> تعتمد المنصة بالكامل (الحاسبة والمحاكيات) على معيار موحّد بمتوسط أخطاء 24 خطأ وانحراف معياري قوي، لضمان تطابق النتائج واتساقها في جميع الأقسام.</p>
         </div>
       </details>
     </div>
@@ -1129,6 +1173,9 @@
               <span id="examTimerIcon">⏱</span>
               <span id="examTimerDisplay">00:00</span>
             </button>
+            <span id="examPacingPill" title="معدل الوقت لكل سؤال مجاب" class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[11px] font-extrabold">
+              ⚡ الوتيرة: --
+            </span>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <div class="inline-flex items-center rounded-full bg-slate-100 border border-slate-200 p-0.5" title="تكبير وتصغير خط الأسئلة">
@@ -1153,14 +1200,18 @@
           </div>
         </div>
 
-        <!-- خريطة التنقل السريع بين 110 سؤال -->
-        <div id="questionNavDrawer" class="hidden bento-card p-4 sm:p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-500">
-            <span>اضغط على أي رقم للانتقال إليه مباشرة:</span>
-            <div class="flex items-center gap-3">
-              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> مجاب</span>
-              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> مميّز للمراجعة</span>
-              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> غير مجاب</span>
+        <!-- خريطة التنقل السريع الذكية (110 سؤال) -->
+        <div id="questionNavDrawer" class="hidden bento-card p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="navFilterBar" class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-nav-filter="all" class="nav-filter-btn px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white cursor-pointer">الكل</button>
+              <button type="button" data-nav-filter="unanswered" class="nav-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">غير مجاب (<span id="navUnansweredCnt">110</span>)</button>
+              <button type="button" data-nav-filter="flagged" class="nav-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200/70 hover:bg-amber-100 cursor-pointer">مميّز 🚩 (<span id="navFlaggedCnt">0</span>)</button>
+              <button type="button" data-nav-filter="answered" class="nav-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">مجاب ✓</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="jumpFirstUnansweredBtn" type="button" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/70 transition cursor-pointer">أول غير مجاب ↵</button>
+              <button id="jumpFirstFlaggedBtn" type="button" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/70 transition cursor-pointer">أول مميّز 🚩</button>
             </div>
           </div>
           <div id="questionNavGrid" class="grid grid-cols-10 sm:grid-cols-11 gap-1.5"></div>
@@ -1189,10 +1240,17 @@
 
           <div id="examWarningMsg" class="hidden rounded-2xl p-3.5 bg-amber-50 border border-amber-200 text-xs sm:text-sm font-bold text-amber-800"></div>
 
-          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <button id="prevQBtn" type="button" class="px-5 py-2.5 rounded-full text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
               → السابق
             </button>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500 cursor-pointer select-none px-2.5 py-1.5 rounded-full bg-slate-100/80 dark:bg-slate-800/70">
+                <input id="autoAdvanceToggle" type="checkbox" class="w-3.5 h-3.5 accent-emerald-600 rounded cursor-pointer" />
+                <span>انتقال تلقائي</span>
+              </label>
+              <button type="button" data-open-shortcuts="1" title="اختصارات الكيبورد (?)" class="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-emerald-600 text-xs font-black cursor-pointer">?</button>
+            </div>
             <button id="nextQBtn" type="button" class="px-7 py-2.5 rounded-full text-sm font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition cursor-pointer">
               التالي ←
             </button>
@@ -1211,7 +1269,7 @@
                 <span class="text-lg font-bold text-emerald-100">من 1000</span>
               </div>
               <p id="resModeDesc" class="text-xs sm:text-sm text-emerald-100"></p>
-              <p class="text-[11px] text-emerald-200/80">الورقة بلا أخطاء تُقدَّر بنحو 910 في هذا النظام، وليس 1000.</p>
+              
               <div id="resCalibrationBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold border mt-1"></div>
               <p id="resDurationText" class="text-xs font-bold text-emerald-200/90"></p>
             </div>
@@ -1236,22 +1294,21 @@
           </div>
         </div>
 
-        <!-- خيارا حساب الدرجة المتوقعة -->
+        <!-- المعيار الموحد لحساب الدرجة -->
         <div class="bento-card p-5 sm:p-6 space-y-4">
-          <h3 class="text-base font-extrabold text-slate-900">اختر معيار توقع الدرجة:</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button id="scoreModeDefaultBtn" type="button" class="p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-right transition cursor-pointer">
-              <div class="text-sm font-extrabold text-emerald-900">1. معيار قياس التقديري 🎯</div>
-              <div class="text-xs text-emerald-700 mt-1">ترجيح كل سؤال حسب صعوبته المقدّرة + حماية ضد تحيّز العينة (تقدير تقريبي لمحاكاة الاختبار الحقيقي)</div>
-            </button>
-            <button id="scoreModeStudentsBtn" type="button" class="p-4 rounded-2xl border border-slate-200 bg-slate-50 text-right hover:border-emerald-400 transition cursor-pointer">
-              <div class="text-sm font-extrabold text-slate-900">2. مقارنة مباشرة بطلاب الموقع (معايرة من نتائجهم)</div>
-              <div id="studentsStatsSummary" class="text-xs text-slate-500 mt-1">يُحسب مباشرةً من أداء الطلاب الذين أكملوا هذا المحاكي بالكامل</div>
-            </button>
+          <div class="p-4 rounded-2xl border-2 border-emerald-600/80 bg-emerald-50/70 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-extrabold text-emerald-900">المعيار الموحّد للمنصة 🎯 (متوسط الأخطاء: 24 • انحراف قوي)</div>
+              <div id="studentsStatsSummary" class="text-xs text-emerald-700 mt-1">تُحسب درجة المحاكي بنفس معادلة الحاسبة الموحدة تماماً لضمان تطابق التوقع.</div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold shrink-0">حسبة موحّدة ✓</span>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-            <div id="subjectBreakdown" class="flex flex-wrap gap-2 text-xs font-bold"></div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div id="subjectBreakdown" class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs font-bold"></div>
+            <div class="w-full flex flex-wrap items-center gap-2 pt-2">
+              <button id="retryMockMistakesBtn" type="button" class="hidden px-5 py-2.5 rounded-full text-sm font-black bg-rose-600 text-white hover:bg-rose-700 shadow-md shadow-rose-600/20 transition cursor-pointer">
+                🎯 تدرّب على أخطائي فقط
+              </button>
               <button id="sendMockToWeightedBtn" type="button" class="px-5 py-2.5 rounded-full text-sm font-extrabold bg-indigo-600 text-white hover:bg-indigo-700 shadow-md shadow-indigo-600/20 transition cursor-pointer">
                 اعرف تخصصاتك في البترول بهذه الدرجة 🎓
               </button>
@@ -1330,6 +1387,7 @@
               <button type="button" data-font-delta="0.1" class="font-size-btn px-2.5 py-1 rounded-full text-xs font-extrabold text-slate-700 hover:bg-white transition cursor-pointer">أ+</button>
             </div>
             <button type="button" data-open-scratchpad="1" title="سبورة مسوّدة للحل" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/80 transition cursor-pointer">✏️ مسوّدة</button>
+            <button type="button" id="openQuickFormulaSheetBtn" title="ورقة القوانين السريعة للمراجعة" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/80 transition cursor-pointer">📐 القوانين</button>
             <span id="physicsLiveScore" class="px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-xs font-extrabold">الصح: 0 / 0</span>
             <button id="exitPhysicsBtn" type="button" class="px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
               ← قائمة الدروس
@@ -1385,6 +1443,9 @@
         <div class="flex flex-wrap items-center gap-3">
           <button id="sharePhysicsResBtn" type="button" class="px-5 py-2.5 rounded-full text-sm font-extrabold bg-teal-700 text-white hover:bg-teal-800 shadow-sm transition cursor-pointer">
             نسخ نتيجتي في الدرس 📋
+          </button>
+          <button id="retryPhysicsMistakesBtn" type="button" class="hidden px-5 py-2.5 rounded-full text-sm font-black bg-rose-600 text-white hover:bg-rose-700 shadow-md shadow-rose-600/20 transition cursor-pointer">
+            🎯 تدرّب على أخطائي فقط
           </button>
           <button id="retryPhysicsLessonBtn" type="button" class="px-5 py-2.5 rounded-full text-sm font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition cursor-pointer">
             إعادة التدريب على الدرس 🔄
@@ -1508,6 +1569,9 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
+          <button id="retryFormulasMistakesBtn" type="button" class="hidden px-5 py-2.5 rounded-full text-sm font-black bg-rose-600 text-white hover:bg-rose-700 shadow-md shadow-rose-600/20 transition cursor-pointer">
+            🎯 تدرّب على أخطائي فقط
+          </button>
           <button id="retryFormulasSetBtn" type="button" class="px-5 py-2.5 rounded-full text-sm font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition cursor-pointer">
             إعادة التدريب 🔄
           </button>
@@ -1911,6 +1975,76 @@
 
   <!-- ==================== كانفاس الاحتفال (Confetti) + إشعارات Toast ==================== -->
   <canvas id="confettiCanvas" class="hidden fixed inset-0 z-[90] pointer-events-none"></canvas>
+
+  <!-- ==================== نافذة تأكيد تسليم الاختبار الذكية ==================== -->
+  <div id="submitConfirmModal" class="hidden fixed inset-0 z-[82] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bento-card p-6 space-y-5 shadow-2xl border border-slate-200 dark:border-slate-700">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-900">تأكيد تسليم المحاكي 🎯</h3>
+        <button id="closeSubmitModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-800 font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2.5 text-center">
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200/70">
+          <div class="text-[11px] font-bold text-emerald-700">تم حلها</div>
+          <div id="confirmAnsweredVal" class="text-xl font-black text-emerald-700">110/110</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/70">
+          <div class="text-[11px] font-bold text-amber-800">مميّزة 🚩</div>
+          <div id="confirmFlaggedVal" class="text-xl font-black text-amber-700">0</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div class="text-[11px] font-bold text-slate-500">الوقت</div>
+          <div id="confirmTimeVal" class="text-xl font-black text-slate-800" dir="ltr">00:00</div>
+        </div>
+      </div>
+      <p id="confirmFlaggedWarning" class="hidden text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200/80 rounded-xl p-3">
+        لديك أسئلة مميّزة للمراجعة — يمكنك مراجعتها الآن قبل التسليم النهائي.
+      </p>
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+        <button id="confirmReviewFlaggedBtn" type="button" class="hidden px-4 py-2.5 rounded-full text-xs font-extrabold bg-amber-400 text-slate-900 hover:bg-amber-300 transition cursor-pointer">مراجعة المميّز 🚩</button>
+        <button id="cancelSubmitBtn" type="button" class="px-4 py-2.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">رجوع</button>
+        <button id="finalConfirmSubmitBtn" type="button" class="px-6 py-2.5 rounded-full text-xs sm:text-sm font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-md transition cursor-pointer">تسليم نهائي وعرض الدرجة ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة اختصارات لوحة المفاتيح ==================== -->
+  <div id="shortcutsModal" class="hidden fixed inset-0 z-[84] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bento-card p-6 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-700">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-black text-slate-900">⌨️ اختصارات المحترفين</h3>
+        <button id="closeShortcutsBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-800 font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-2 text-xs sm:text-sm font-bold text-slate-700">
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50"><span>اختيار الإجابة (أ / ب / ج / د)</span><kbd class="px-2 py-0.5 rounded bg-white border font-mono text-xs" dir="ltr">1 - 4</kbd></div>
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50"><span>السؤال التالي / السابق</span><kbd class="px-2 py-0.5 rounded bg-white border font-mono text-xs" dir="ltr">← / →</kbd></div>
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50"><span>تمييز السؤال للمراجعة (في المحاكي)</span><kbd class="px-2 py-0.5 rounded bg-white border font-mono text-xs" dir="ltr">F</kbd></div>
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50"><span>فتح / إخفاء سبورة المسوّدة</span><kbd class="px-2 py-0.5 rounded bg-white border font-mono text-xs" dir="ltr">S</kbd></div>
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50"><span>البحث الشامل السريع</span><kbd class="px-2 py-0.5 rounded bg-white border font-mono text-xs" dir="ltr">Ctrl + K</kbd></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ورقة القوانين السريعة (داخل التدريب فقط) ==================== -->
+  <div id="quickFormulaModal" class="hidden fixed inset-0 z-[83] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bento-card p-6 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-700 max-h-[82vh] overflow-y-auto">
+      <div class="flex items-center justify-between sticky top-0 bg-inherit pb-2 border-b border-slate-100">
+        <h3 class="text-base sm:text-lg font-black text-slate-900">📐 ورقة القوانين السريعة (للتدريب)</h3>
+        <button id="closeQuickFormulaBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-800 font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="quickFormulaBody" class="space-y-2.5 text-xs sm:text-sm font-bold text-slate-700">
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70"><strong>الحركة بتسارع ثابت:</strong> $v_f = v_i + at$ &nbsp;|&nbsp; $\Delta x = v_i t + \frac{1}{2}at^2$ &nbsp;|&nbsp; $v_f^2 = v_i^2 + 2a\Delta x$</div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70"><strong>الاحتكاك ونيوتن:</strong> $F_{\text{net}} = ma$ &nbsp;|&nbsp; $f_{s,\max} = \mu_s F_N$ &nbsp;|&nbsp; $f_k = \mu_k F_N$</div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70"><strong>الزخم والدفع:</strong> $p = mv$ &nbsp;|&nbsp; $F\Delta t = m\Delta v$ &nbsp;|&nbsp; $m_1v_1 + m_2v_2 = (m_1+m_2)v_f$</div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70"><strong>الشغل والطاقة:</strong> $W = Fd\cos\theta$ &nbsp;|&nbsp; $KE = \frac{1}{2}mv^2$ &nbsp;|&nbsp; $PE = mgh$ &nbsp;|&nbsp; $P = \frac{W}{t} = Fv$</div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70"><strong>الحركة الدائرية:</strong> $v = r\omega$ &nbsp;|&nbsp; $a_c = \frac{v^2}{r} = r\omega^2$ &nbsp;|&nbsp; $a_t = r\alpha$</div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70"><strong>الكهرباء والمغناطيسية:</strong> $V = IR$ &nbsp;|&nbsp; $P = IV = I^2R = \frac{V^2}{R}$ &nbsp;|&nbsp; $F = qvB\sin\theta$</div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70"><strong>متطابقات مثلثية:</strong> $\sin^2\theta + \cos^2\theta = 1$ &nbsp;|&nbsp; $\sin 2\theta = 2\sin\theta\cos\theta$ &nbsp;|&nbsp; $\cos 2\theta = \cos^2\theta - \sin^2\theta$</div>
+      </div>
+    </div>
+  </div>
+  <input id="importBackupFileInput" type="file" accept="application/json" class="hidden" />
+
   <div id="nabthatiToast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[85] px-5 py-2.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-extrabold shadow-2xl border border-emerald-500/40 transition-all"></div>
 
   <footer class="mt-auto border-t border-slate-200/70 bg-white/80 backdrop-blur-md">
@@ -1921,6 +2055,10 @@
         <a href="https://t.me/mqwwsk" target="_blank" rel="noopener noreferrer" class="text-emerald-600 hover:underline">@mqwwsk</a>
         <span>•</span>
         <a href="https://t.me/KFUPMCD" target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline inline-flex items-center gap-1">قروب التليجرام (@KFUPMCD)</a>
+        <span>•</span>
+        <button id="exportBackupBtn" type="button" class="text-slate-500 hover:text-emerald-600 underline cursor-pointer">حفظ نسخة من تقدمي 💾</button>
+        <span>•</span>
+        <button id="importBackupBtn" type="button" class="text-slate-500 hover:text-emerald-600 underline cursor-pointer">استعادة نسخة 📂</button>
       </p>
       <p class="text-xs sm:text-sm text-slate-500 font-medium">
         تنويه: هذه المنصة تقدم <strong class="text-slate-700">تقديراً إحصائياً وتدريبياً</strong> ولا تمثل نتيجة رسمية صادرة من هيئة تقويم التعليم والتدريب (قياس).
@@ -1937,8 +2075,8 @@
       skillsUncertain: 0,
       sciConfirmed: 0,
       sciUncertain: 0,
-      avgMistakes: 25,
-      sdMode: 'medium',
+      avgMistakes: 24,
+      sdMode: 'strong',
       maxCap: 1000
     };
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -1965,6 +2103,7 @@
       darkModeBtn.addEventListener('click', () => {
         applyDarkMode(!document.documentElement.classList.contains('dark'));
         if (typeof updateAll === 'function' && !calcSection.classList.contains('hidden')) updateAll();
+        if (typeof drawHomeRadar === 'function' && !homeSection.classList.contains('hidden')) drawHomeRadar();
       });
     }
 
@@ -2049,6 +2188,9 @@
           try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch {}
         }
         updateHomeDashboard();
+        if (typeof updateStreakAndSolved === 'function') updateStreakAndSolved();
+        if (typeof drawHomeRadar === 'function') drawHomeRadar();
+        if (typeof renderStudyChecklist === 'function') renderStudyChecklist();
       } else if (tab === 'calc') {
         if (updateHash && window.location.hash !== '#calc') {
           try { history.replaceState(null, '', '#calc'); } catch {}
@@ -2181,9 +2323,11 @@
     });
 
     // ==================== منطق الحاسبة (معالجة آمنة على السيرفر) ====================
-    const AVG_MIN = 22;
-    const AVG_MAX = 29;
-    const AVG_DEFAULT = 25;
+    const AVG_MIN = 24;
+    const AVG_MAX = 24;
+    const AVG_DEFAULT = 24;
+    const UNIFIED_AVG_MISTAKES = 24;
+    const UNIFIED_SD_MODE = 'strong';
 
     const state = { ...DEFAULT_STATE, avgMistakes: AVG_DEFAULT };
     const CALC_STATE_KEY = 'nabthati_calc_state_v1';
@@ -2201,8 +2345,8 @@
         state.sciUncertain = num(raw.sciUncertain, 0, TOTAL_SCI - state.sciConfirmed, 0);
         state.skillsConfirmed = num(raw.skillsConfirmed, 0, TOTAL_SKILLS, 0);
         state.skillsUncertain = num(raw.skillsUncertain, 0, TOTAL_SKILLS - state.skillsConfirmed, 0);
-        state.avgMistakes = num(raw.avgMistakes, AVG_MIN, AVG_MAX, AVG_DEFAULT);
-        if (VALID_SD_MODES.includes(raw.sdMode)) state.sdMode = raw.sdMode;
+        state.avgMistakes = UNIFIED_AVG_MISTAKES;
+        state.sdMode = UNIFIED_SD_MODE;
         if (raw.maxCap === 950 || raw.maxCap === 1000) state.maxCap = raw.maxCap;
       } catch {}
     }
@@ -2358,8 +2502,10 @@
       el.sciUncertainRange.value = state.sciUncertain; el.sciUncertainNum.value = state.sciUncertain;
       el.skillsConfirmedRange.value = state.skillsConfirmed; el.skillsConfirmedNum.value = state.skillsConfirmed;
       el.skillsUncertainRange.value = state.skillsUncertain; el.skillsUncertainNum.value = state.skillsUncertain;
-      state.avgMistakes = clamp(parseInt(state.avgMistakes, 10) || AVG_DEFAULT, AVG_MIN, AVG_MAX);
-      el.avgMistakesRange.value = state.avgMistakes; el.avgMistakesVal.textContent = state.avgMistakes;
+      state.avgMistakes = UNIFIED_AVG_MISTAKES;
+      state.sdMode = UNIFIED_SD_MODE;
+      if (el.avgMistakesRange) el.avgMistakesRange.value = state.avgMistakes;
+      if (el.avgMistakesVal) el.avgMistakesVal.textContent = state.avgMistakes;
       saveCalcState();
 
       el.sciRemainingBadge.textContent = `${TOTAL_SCI - state.sciConfirmed - state.sciUncertain} مؤكدة صح`;
@@ -2470,64 +2616,11 @@
     el.skillsConfirmedNum.addEventListener('input', (e) => setSectionValues('skills', 'confirmed', e.target.value));
     el.skillsUncertainRange.addEventListener('input', (e) => setSectionValues('skills', 'uncertain', e.target.value));
     el.skillsUncertainNum.addEventListener('input', (e) => setSectionValues('skills', 'uncertain', e.target.value));
-    el.avgMistakesRange.addEventListener('input', (e) => { state.avgMistakes = parseInt(e.target.value, 10); updatePresetStyles(); updateAll(); });
+    if (el.avgMistakesRange) el.avgMistakesRange.addEventListener('input', () => { state.avgMistakes = UNIFIED_AVG_MISTAKES; updateAll(); });
 
-    const siteAvgPresetBtn = document.getElementById('siteAvgPresetBtn');
-    const siteAvgPresetText = document.getElementById('siteAvgPresetText');
-
-    function updateSiteAvgBtn() {
-      if (!siteAvgPresetBtn || !siteAvgPresetText) return;
-      const stats = typeof getEffectiveMockStats === 'function' ? getEffectiveMockStats('f1') : null;
-      if (!stats || !stats.attempts || stats.attempts <= 0) {
-        siteAvgPresetBtn.classList.add('hidden');
-        siteAvgPresetBtn.classList.remove('flex');
-        delete siteAvgPresetBtn.dataset.liveAvg;
-        return;
-      }
-      const rawAvg = stats.totalMistakesSum / stats.attempts;
-      const clampedAvg = clamp(Math.round(rawAvg), AVG_MIN, AVG_MAX);
-      siteAvgPresetBtn.dataset.liveAvg = String(clampedAvg);
-      siteAvgPresetText.textContent = `متوسط طلاب المحاكي الفعلي (~${rawAvg.toFixed(1)} خطأ • ${stats.attempts} محاولة)`;
-      siteAvgPresetBtn.classList.remove('hidden');
-      siteAvgPresetBtn.classList.add('flex');
-
-      const active = state.avgMistakes === clampedAvg;
-      siteAvgPresetBtn.classList.toggle('bg-teal-600', active);
-      siteAvgPresetBtn.classList.toggle('text-white', active);
-      siteAvgPresetBtn.classList.toggle('border-teal-600', active);
-      siteAvgPresetBtn.classList.toggle('shadow-sm', active);
-      siteAvgPresetBtn.classList.toggle('bg-teal-50', !active);
-      siteAvgPresetBtn.classList.toggle('text-teal-700', !active);
-      siteAvgPresetBtn.classList.toggle('border-teal-200', !active);
-    }
-
-    if (siteAvgPresetBtn) {
-      siteAvgPresetBtn.addEventListener('click', () => {
-        const val = parseInt(siteAvgPresetBtn.dataset.liveAvg, 10);
-        if (!Number.isFinite(val)) return;
-        state.avgMistakes = clamp(val, AVG_MIN, AVG_MAX);
-        updatePresetStyles();
-        updateAll();
-      });
-    }
-
-    function updatePresetStyles() {
-      presetBtns.forEach(btn => {
-        const active = parseInt(btn.dataset.preset, 10) === state.avgMistakes;
-        btn.classList.toggle('bg-emerald-600', active); btn.classList.toggle('text-white', active); btn.classList.toggle('border-emerald-600', active);
-        btn.classList.toggle('bg-slate-50', !active); btn.classList.toggle('text-slate-700', !active); btn.classList.toggle('border-slate-200', !active);
-      });
-      if (typeof updateSiteAvgBtn === 'function') updateSiteAvgBtn();
-    }
-    function updateSdStyles() {
-      sdBtns.forEach(b => {
-        const active = b.dataset.sd === state.sdMode;
-        b.classList.toggle('bg-emerald-600', active); b.classList.toggle('text-white', active); b.classList.toggle('border-emerald-600', active);
-        b.classList.toggle('bg-slate-50', !active); b.classList.toggle('text-slate-700', !active); b.classList.toggle('border-slate-200', !active);
-      });
-    }
-    presetBtns.forEach(btn => btn.addEventListener('click', () => { state.avgMistakes = parseInt(btn.dataset.preset, 10); updatePresetStyles(); updateAll(); }));
-    sdBtns.forEach(btn => btn.addEventListener('click', () => { state.sdMode = btn.dataset.sd; updateSdStyles(); updateAll(); }));
+    function updateSiteAvgBtn() {}
+    function updatePresetStyles() {}
+    function updateSdStyles() {}
 
     function setCap(cap, immediate = false) {
       state.maxCap = cap;
@@ -2601,6 +2694,9 @@
       questions: [],
       answers: {},
       flagged: {},
+      eliminated: {},
+      navFilter: 'all',
+      autoAdvance: false,
       currentIdx: 0,
       elapsedSeconds: 0,
       timerInterval: null,
@@ -2640,6 +2736,23 @@
         if (icon) icon.textContent = '⏱';
         if (btn) {
           btn.classList.remove('bg-rose-50', 'text-rose-700', 'border-rose-300');
+        }
+      }
+      const paceEl = document.getElementById('examPacingPill');
+      if (paceEl) {
+        const solvedCnt = Object.keys(examState.answers).length;
+        if (solvedCnt >= 2 && examState.elapsedSeconds > 0) {
+          const secPerQ = Math.round(examState.elapsedSeconds / solvedCnt);
+          const isGood = secPerQ <= 58;
+          const isWarn = secPerQ > 58 && secPerQ <= 75;
+          paceEl.textContent = `⚡ ${secPerQ}ث/سؤال • ${isGood ? 'وتيرة ممتازة' : (isWarn ? 'متوسطة' : 'أسرع قليلاً')}`;
+          paceEl.className = isGood
+            ? 'hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[11px] font-extrabold'
+            : (isWarn
+                ? 'hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/70 text-[11px] font-extrabold'
+                : 'hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200/70 text-[11px] font-extrabold');
+        } else {
+          paceEl.textContent = '⚡ الوتيرة: --';
         }
       }
     }
@@ -2684,6 +2797,7 @@
         localStorage.setItem(`nabthati_mock_progress_${examState.mockId}`, JSON.stringify({
           answers: examState.answers,
           flagged: examState.flagged,
+          eliminated: examState.eliminated,
           currentIdx: examState.currentIdx,
           elapsedSeconds: examState.elapsedSeconds
         }));
@@ -2991,14 +3105,17 @@
         if (savedProg && savedProg.answers) {
           examState.answers = savedProg.answers;
           examState.flagged = savedProg.flagged || {};
+          examState.eliminated = savedProg.eliminated || {};
           examState.currentIdx = clamp(savedProg.currentIdx || 0, 0, Math.max(0, examState.questions.length - 1));
           examState.elapsedSeconds = savedProg.elapsedSeconds || 0;
         } else {
           examState.answers = {};
           examState.flagged = {};
+          examState.eliminated = {};
           examState.currentIdx = 0;
           examState.elapsedSeconds = 0;
         }
+        examState.navFilter = 'all';
 
         document.getElementById('examTitle').textContent = examState.meta.title;
         mocksListView.classList.add('hidden');
@@ -3036,9 +3153,23 @@
 
     function updateNavStyles() {
       const answeredCount = Object.keys(examState.answers).length;
+      const flaggedCount = Object.keys(examState.flagged).length;
       const total = examState.questions.length;
       document.getElementById('examAnsweredCounter').textContent = `تم حل ${answeredCount} من ${total} سؤالاً`;
       document.getElementById('examProgressBar').style.width = `${(answeredCount / total) * 100}%`;
+
+      const unansEl = document.getElementById('navUnansweredCnt');
+      const flagEl = document.getElementById('navFlaggedCnt');
+      if (unansEl) unansEl.textContent = String(Math.max(0, total - answeredCount));
+      if (flagEl) flagEl.textContent = String(flaggedCount);
+
+      document.querySelectorAll('.nav-filter-btn').forEach((fb) => {
+        const active = fb.dataset.navFilter === examState.navFilter;
+        fb.classList.toggle('bg-emerald-600', active);
+        fb.classList.toggle('text-white', active);
+        fb.classList.toggle('bg-slate-100', !active && fb.dataset.navFilter !== 'flagged');
+        fb.classList.toggle('text-slate-600', !active && fb.dataset.navFilter !== 'flagged');
+      });
 
       examState.questions.forEach((_, idx) => {
         const btn = document.getElementById(`navQ_${idx}`);
@@ -3046,6 +3177,11 @@
         const isCurrent = idx === examState.currentIdx;
         const isAnswered = examState.answers[idx] !== undefined;
         const isFlagged = !!examState.flagged[idx];
+        const show = examState.navFilter === 'all'
+          || (examState.navFilter === 'unanswered' && !isAnswered)
+          || (examState.navFilter === 'answered' && isAnswered)
+          || (examState.navFilter === 'flagged' && isFlagged);
+        btn.style.display = show ? '' : 'none';
         if (isCurrent) {
           btn.className = 'py-1.5 rounded-lg text-xs font-black bg-slate-900 text-white ring-2 ring-emerald-400 cursor-pointer';
         } else if (isFlagged) {
@@ -3084,20 +3220,52 @@
       const letters = ['أ', 'ب', 'ج', 'د'];
       const chosen = examState.answers[examState.currentIdx];
 
+      const qElim = examState.eliminated[examState.currentIdx] || {};
       q.options.forEach((opt, idx) => {
         const isSelected = chosen === idx;
+        const isElim = !!qElim[idx] && !isSelected;
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2';
+
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = isSelected
-          ? 'w-full text-right p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 font-extrabold text-emerald-900 transition flex items-center gap-3 cursor-pointer'
-          : 'w-full text-right p-4 rounded-2xl border border-slate-200 bg-slate-50/70 hover:border-emerald-400 hover:bg-emerald-50/30 font-bold text-slate-800 transition flex items-center gap-3 cursor-pointer';
+        btn.className = (isSelected
+          ? 'flex-1 text-right p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 font-extrabold text-emerald-900 transition flex items-center gap-3 cursor-pointer'
+          : 'flex-1 text-right p-4 rounded-2xl border border-slate-200 bg-slate-50/70 hover:border-emerald-400 hover:bg-emerald-50/30 font-bold text-slate-800 transition flex items-center gap-3 cursor-pointer')
+          + (isElim ? ' option-eliminated' : '');
         btn.innerHTML = `<span class="w-7 h-7 rounded-lg ${isSelected ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-600'} text-xs font-extrabold flex items-center justify-center shrink-0">${letters[idx]}</span><span>${formatMathText(opt)}</span>`;
         btn.addEventListener('click', () => {
           examState.answers[examState.currentIdx] = idx;
+          if (examState.eliminated[examState.currentIdx]) delete examState.eliminated[examState.currentIdx][idx];
+          saveProgress();
+          renderExamQuestion();
+          if (examState.autoAdvance && examState.currentIdx < examState.questions.length - 1) {
+            setTimeout(() => {
+              examState.currentIdx++;
+              saveProgress();
+              renderExamQuestion();
+            }, 240);
+          }
+        });
+
+        const elimBtn = document.createElement('button');
+        elimBtn.type = 'button';
+        elimBtn.title = isElim ? 'إلغاء شطب الخيار' : 'شطب الخيار المستبعد';
+        elimBtn.className = isElim
+          ? 'elim-btn bg-rose-500 text-white shadow-sm cursor-pointer'
+          : 'elim-btn bg-slate-100 text-slate-400 hover:bg-rose-100 hover:text-rose-600 cursor-pointer';
+        elimBtn.textContent = isElim ? '↺' : '✕';
+        elimBtn.addEventListener('click', () => {
+          if (!examState.eliminated[examState.currentIdx]) examState.eliminated[examState.currentIdx] = {};
+          if (examState.eliminated[examState.currentIdx][idx]) delete examState.eliminated[examState.currentIdx][idx];
+          else examState.eliminated[examState.currentIdx][idx] = true;
           saveProgress();
           renderExamQuestion();
         });
-        list.appendChild(btn);
+
+        row.appendChild(btn);
+        row.appendChild(elimBtn);
+        list.appendChild(row);
       });
 
       document.getElementById('prevQBtn').disabled = examState.currentIdx === 0;
@@ -3135,20 +3303,9 @@
     });
 
     let submitting = false;
-    document.getElementById('submitMockBtn').addEventListener('click', async () => {
+    async function executeFinalMockSubmit() {
       if (submitting) return;
       const total = examState.questions.length;
-      const unanswered = [];
-      for (let i = 0; i < total; i++) {
-        if (examState.answers[i] === undefined) unanswered.push(i + 1);
-      }
-      if (unanswered.length > 0) {
-        const warn = document.getElementById('examWarningMsg');
-        warn.textContent = `يجب إكمال المحاكي بالكامل قبل التسليم! تبقّى لديك ${unanswered.length} سؤالاً لم تُجب عنها (أولها سؤال رقم ${unanswered[0]}).`;
-        warn.classList.remove('hidden');
-        document.getElementById('questionNavDrawer').classList.remove('hidden');
-        return;
-      }
 
       let sciMistakes = 0, skillsMistakes = 0;
       const bySubject = {};
@@ -3213,7 +3370,51 @@
       setFocusMode(false);
       mockExamView.classList.add('hidden');
       mockResultView.classList.remove('hidden');
+      if (110 - totalMistakes >= 95) { launchConfetti(); playSound('win'); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const submitConfirmModal = document.getElementById('submitConfirmModal');
+    document.getElementById('submitMockBtn').addEventListener('click', () => {
+      if (submitting) return;
+      const total = examState.questions.length;
+      const unanswered = [];
+      for (let i = 0; i < total; i++) {
+        if (examState.answers[i] === undefined) unanswered.push(i + 1);
+      }
+      if (unanswered.length > 0) {
+        const warn = document.getElementById('examWarningMsg');
+        warn.textContent = `يجب إكمال المحاكي بالكامل قبل التسليم! تبقّى لديك ${unanswered.length} سؤالاً لم تُجب عنها (أولها سؤال رقم ${unanswered[0]}).`;
+        warn.classList.remove('hidden');
+        examState.navFilter = 'unanswered';
+        document.getElementById('questionNavDrawer').classList.remove('hidden');
+        updateNavStyles();
+        return;
+      }
+      const flaggedCnt = Object.keys(examState.flagged).length;
+      document.getElementById('confirmAnsweredVal').textContent = `${total}/${total}`;
+      document.getElementById('confirmFlaggedVal').textContent = String(flaggedCnt);
+      document.getElementById('confirmTimeVal').textContent = formatTime(examState.elapsedSeconds);
+      document.getElementById('confirmFlaggedWarning').classList.toggle('hidden', flaggedCnt === 0);
+      document.getElementById('confirmReviewFlaggedBtn').classList.toggle('hidden', flaggedCnt === 0);
+      submitConfirmModal.classList.remove('hidden');
+    });
+    const closeSubmitModal = () => submitConfirmModal.classList.add('hidden');
+    document.getElementById('closeSubmitModalBtn').addEventListener('click', closeSubmitModal);
+    document.getElementById('cancelSubmitBtn').addEventListener('click', closeSubmitModal);
+    document.getElementById('confirmReviewFlaggedBtn').addEventListener('click', () => {
+      closeSubmitModal();
+      const firstFlag = Object.keys(examState.flagged).map(Number).sort((a, b) => a - b)[0];
+      if (Number.isFinite(firstFlag)) {
+        examState.currentIdx = firstFlag;
+        examState.navFilter = 'flagged';
+        document.getElementById('questionNavDrawer').classList.remove('hidden');
+        renderExamQuestion();
+      }
+    });
+    document.getElementById('finalConfirmSubmitBtn').addEventListener('click', () => {
+      closeSubmitModal();
+      executeFinalMockSubmit();
     });
 
     function openSavedAttempt(mockInfo, saved) {
@@ -3230,35 +3431,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    const irtCache = new Map();
     let irtReqSeq = 0;
-
-    function getIrtCacheKey(r, liveStats) {
-      const att = (liveStats && Number(liveStats.attempts)) || 0;
-      const sum = (liveStats && Number(liveStats.totalMistakesSum)) || 0;
-      return `${examState.mockId}|${r.answersBitstring || ''}|${att}|${sum}`;
-    }
-
-    async function fetchIrtFromServer(r, liveStats) {
-      const key = getIrtCacheKey(r, liveStats);
-      if (irtCache.has(key)) return irtCache.get(key);
-      const res = await fetchWithTimeout(STATS_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'irt',
-          questionsSlim: r.questionsSlim,
-          answersBitstring: r.answersBitstring,
-          globalStats: liveStats,
-          mode: 'both'
-        })
-      }, 15000);
-      if (!res.ok) throw new Error('IRT API error');
-      const data = await res.json();
-      if (!data || !data.ok || !data.qiyas) throw new Error('Invalid IRT response');
-      irtCache.set(key, data);
-      return data;
-    }
 
     function renderMockResult() {
       const r = examState.lastResult;
@@ -3266,28 +3439,24 @@
       const liveStats = getEffectiveMockStats(examState.mockId);
       r.stats = liveStats;
       const attempts = liveStats.attempts || 0;
-      const avgFromStudents = attempts > 0 ? (liveStats.totalMistakesSum / attempts) : 32;
 
-      const hasBitstring = Boolean(r.answersBitstring && Array.isArray(r.questionsSlim) && r.questionsSlim.length > 0);
-      const cacheKey = hasBitstring ? getIrtCacheKey(r, liveStats) : null;
-      const cachedIrt = cacheKey ? irtCache.get(cacheKey) : null;
-      const irtMode = examState.scoreMode === 'students' ? 'students' : 'qiyas';
-
-      let calcRes = null;
+      const unifiedMockState = {
+        sciConfirmed: r.sciMistakes,
+        sciUncertain: 0,
+        skillsConfirmed: r.skillsMistakes,
+        skillsUncertain: 0,
+        avgMistakes: UNIFIED_AVG_MISTAKES,
+        sdMode: UNIFIED_SD_MODE,
+        maxCap: 1000
+      };
+      const mockCalcKey = getCalcKey(unifiedMockState);
+      const cachedUnified = calcCache.get(mockCalcKey);
+      let calcRes = cachedUnified ? cachedUnified.mid : null;
       let itemDiagnostics = null;
-      let calLabel = attempts < 5
-        ? `معايرة مبدئية ذكية (العينة الحالية: ${attempts} مختبرين)`
-        : (attempts < 25
-            ? `معايرة هجينة متنامية (العينة الحالية: ${attempts} مختبراً)`
-            : `معايرة عالية الدقة بناءً على أداء الطلاب (${attempts} مختبراً)`);
 
-      if (cachedIrt) {
-        calcRes = cachedIrt[irtMode] || cachedIrt.qiyas;
-        itemDiagnostics = calcRes ? calcRes.itemDiagnostics : null;
-        if (cachedIrt.calibration && cachedIrt.calibration.label) calLabel = cachedIrt.calibration.label;
-      } else if (hasBitstring) {
+      if (!cachedUnified) {
         const seq = ++irtReqSeq;
-        fetchIrtFromServer(r, liveStats).then(() => {
+        fetchCalcFromServer(unifiedMockState).then(() => {
           if (seq !== irtReqSeq) return;
           if (examState.lastResult === r && !mockResultView.classList.contains('hidden')) {
             renderMockResult();
@@ -3295,7 +3464,7 @@
         }).catch(() => {
           if (seq !== irtReqSeq) return;
           const descEl = document.getElementById('resModeDesc');
-          if (descEl) descEl.textContent = 'تعذّر الاتصال بخادم التصحيح — تحقق من الإنترنت ثم اضغط على أحد المعيارين للمحاولة مجدداً.';
+          if (descEl) descEl.textContent = 'تعذّر الاتصال بخادم الحساب — تحقق من الإنترنت وحاول مجدداً.';
         });
       }
 
@@ -3310,15 +3479,13 @@
         ? `${calcRes.zWeighted >= 0 ? '+' : ''}${calcRes.zWeighted.toFixed(2)}σ`
         : '...';
 
-      document.getElementById('resModeDesc').textContent = !calcRes && hasBitstring
-        ? 'جارٍ حساب درجتك المعيارية وتحليل صعوبة الأسئلة على الخادم…'
-        : (examState.scoreMode === 'default'
-            ? 'محسوبة وفق معيار التقييم الذكي: ترجيح كل سؤال حسب صعوبته الفعلية مع موازنة العينة.'
-            : `مقارنة مباشرة بطلاب الموقع: متوسط الأخطاء الفعلي ${avgFromStudents.toFixed(1)} خطأ (من ${attempts} محاولة مكتملة).`);
+      document.getElementById('resModeDesc').textContent = !calcRes
+        ? 'جارٍ حساب درجتك وفق المعيار الموحّد على الخادم…'
+        : 'محسوبة وفق المعيار الموحّد للمنصة: متوسط الأخطاء 24 خطأ • انحراف معياري قوي (مطابق تماماً للحاسبة).';
 
       const calBadge = document.getElementById('resCalibrationBadge');
       if (calBadge) {
-        calBadge.textContent = `📊 ${calLabel}`;
+        calBadge.textContent = '📊 المعيار الموحّد: متوسط 24 خطأ • انحراف قوي';
         calBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-white/15 text-emerald-50 border border-white/20 mt-1';
       }
 
@@ -3326,26 +3493,41 @@
       if (durEl) {
         durEl.textContent = r.durationSeconds ? `⏱ الوقت المستغرق: ${formatTime(r.durationSeconds)}` : '';
       }
-      document.getElementById('studentsStatsSummary').textContent =
-        `متوسط أخطاء الطلاب المسجّل: ${avgFromStudents.toFixed(1)} خطأ (عدد المحاولات المكتملة: ${attempts})`;
-
-      const defBtn = document.getElementById('scoreModeDefaultBtn');
-      const stuBtn = document.getElementById('scoreModeStudentsBtn');
-      defBtn.className = examState.scoreMode === 'default'
-        ? 'p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-right transition cursor-pointer'
-        : 'p-4 rounded-2xl border border-slate-200 bg-slate-50 text-right hover:border-emerald-400 transition cursor-pointer';
-      stuBtn.className = examState.scoreMode === 'students'
-        ? 'p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-right transition cursor-pointer'
-        : 'p-4 rounded-2xl border border-slate-200 bg-slate-50 text-right hover:border-emerald-400 transition cursor-pointer';
+      const stuSumEl = document.getElementById('studentsStatsSummary');
+      if (stuSumEl) {
+        stuSumEl.textContent = attempts > 0
+          ? `تُحسب درجتك بنفس معادلة الحاسبة الموحدة (متوسط 24 • انحراف قوي) • عدد محاولات المحاكي: ${attempts}`
+          : 'تُحسب درجة المحاكي بنفس معادلة الحاسبة الموحدة تماماً (متوسط 24 • انحراف قوي).';
+      }
 
       const breakdown = document.getElementById('subjectBreakdown');
       breakdown.innerHTML = '';
       Object.entries(r.bySubject).forEach(([subj, data]) => {
-        const span = document.createElement('span');
-        span.className = 'px-3 py-1.5 rounded-full bg-slate-100 text-slate-700';
-        span.textContent = `${subj}: ${data.correct}/${data.total}`;
-        breakdown.appendChild(span);
+        const pct = data.total > 0 ? Math.round((data.correct / data.total) * 100) : 0;
+        const barColor = pct >= 85 ? 'bg-emerald-500' : (pct >= 70 ? 'bg-amber-400' : 'bg-rose-500');
+        const box = document.createElement('div');
+        box.className = 'p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5';
+        box.innerHTML = `
+          <div class="flex items-center justify-between text-[11px] font-extrabold">
+            <span class="text-slate-800">${subj}</span>
+            <span class="text-slate-600" dir="ltr">${data.correct}/${data.total} (${pct}%)</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-700 overflow-hidden">
+            <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width:${pct}%"></div>
+          </div>
+        `;
+        breakdown.appendChild(box);
       });
+
+      const retryMockMistakesBtn = document.getElementById('retryMockMistakesBtn');
+      if (retryMockMistakesBtn) {
+        if (Array.isArray(r.wrongItems) && r.wrongItems.length > 0) {
+          retryMockMistakesBtn.classList.remove('hidden');
+          retryMockMistakesBtn.textContent = `🎯 تدرّب على أخطائي فقط (${r.wrongItems.length} سؤال)`;
+        } else {
+          retryMockMistakesBtn.classList.add('hidden');
+        }
+      }
 
       const physCta = document.getElementById('physicsWeaknessCta');
       const physData = r.bySubject && r.bySubject['الفيزياء'];
@@ -3418,8 +3600,10 @@
       renderKaTeXIn(reviewList);
     }
 
-    document.getElementById('scoreModeDefaultBtn').addEventListener('click', () => { examState.scoreMode = 'default'; renderMockResult(); });
-    document.getElementById('scoreModeStudentsBtn').addEventListener('click', () => { examState.scoreMode = 'students'; renderMockResult(); });
+    const scoreModeDefaultBtn = document.getElementById('scoreModeDefaultBtn');
+    const scoreModeStudentsBtn = document.getElementById('scoreModeStudentsBtn');
+    if (scoreModeDefaultBtn) scoreModeDefaultBtn.addEventListener('click', () => { examState.scoreMode = 'default'; renderMockResult(); });
+    if (scoreModeStudentsBtn) scoreModeStudentsBtn.addEventListener('click', () => { examState.scoreMode = 'students'; renderMockResult(); });
     const shareMockResBtn = document.getElementById('shareMockResBtn');
     if (shareMockResBtn) {
       shareMockResBtn.addEventListener('click', () => {
@@ -3739,10 +3923,32 @@
         if (!isAnswered) {
           btn.addEventListener('click', () => {
             physicsState.answers[idx] = optIdx;
+            playSound(optIdx === q.answer ? 'correct' : 'wrong');
             renderPhysicsQuestion();
           });
         }
-        list.appendChild(btn);
+        if (!isAnswered) {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2';
+          btn.classList.remove('w-full');
+          btn.classList.add('flex-1');
+          const eBtn = document.createElement('button');
+          eBtn.type = 'button';
+          eBtn.title = 'شطب الخيار المستبعد';
+          eBtn.className = 'elim-btn bg-slate-100 text-slate-400 hover:bg-rose-100 hover:text-rose-600 cursor-pointer';
+          eBtn.textContent = '✕';
+          eBtn.addEventListener('click', () => {
+            btn.classList.toggle('option-eliminated');
+            const isE = btn.classList.contains('option-eliminated');
+            eBtn.textContent = isE ? '↺' : '✕';
+            eBtn.className = isE ? 'elim-btn bg-rose-500 text-white shadow-sm cursor-pointer' : 'elim-btn bg-slate-100 text-slate-400 hover:bg-rose-100 hover:text-rose-600 cursor-pointer';
+          });
+          row.appendChild(btn);
+          row.appendChild(eBtn);
+          list.appendChild(row);
+        } else {
+          list.appendChild(btn);
+        }
       });
 
       const fb = document.getElementById('physicsFeedbackBox');
@@ -3806,7 +4012,14 @@
       });
 
       const pct = Math.round((correct / total) * 100);
-      savePhysicsBest(lesson.id, correct, total);
+      if (!lesson.isMistakesDrill) savePhysicsBest(lesson.id, correct, total);
+      physicsState.lastWrongs = wrongs.map((w) => w.q);
+      const retryPhysMistBtn = document.getElementById('retryPhysicsMistakesBtn');
+      if (retryPhysMistBtn) {
+        retryPhysMistBtn.classList.toggle('hidden', wrongs.length === 0);
+        if (wrongs.length > 0) retryPhysMistBtn.textContent = `🎯 تدرّب على أخطائي فقط (${wrongs.length})`;
+      }
+      if (pct >= 90) { launchConfetti(); playSound('win'); }
 
       document.getElementById('physicsResBadge').textContent = lesson.badge || 'الدرس';
       document.getElementById('physicsResTitle').textContent = lesson.title;
@@ -4051,10 +4264,32 @@
         if (!isAnswered) {
           btn.addEventListener('click', () => {
             formulasState.answers[idx] = optIdx;
+            playSound(optIdx === q.answer ? 'correct' : 'wrong');
             renderFormulaQuestion();
           });
         }
-        list.appendChild(btn);
+        if (!isAnswered) {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2';
+          btn.classList.remove('w-full');
+          btn.classList.add('flex-1');
+          const eBtn = document.createElement('button');
+          eBtn.type = 'button';
+          eBtn.title = 'شطب الخيار المستبعد';
+          eBtn.className = 'elim-btn bg-slate-100 text-slate-400 hover:bg-rose-100 hover:text-rose-600 cursor-pointer';
+          eBtn.textContent = '✕';
+          eBtn.addEventListener('click', () => {
+            btn.classList.toggle('option-eliminated');
+            const isE = btn.classList.contains('option-eliminated');
+            eBtn.textContent = isE ? '↺' : '✕';
+            eBtn.className = isE ? 'elim-btn bg-rose-500 text-white shadow-sm cursor-pointer' : 'elim-btn bg-slate-100 text-slate-400 hover:bg-rose-100 hover:text-rose-600 cursor-pointer';
+          });
+          row.appendChild(btn);
+          row.appendChild(eBtn);
+          list.appendChild(row);
+        } else {
+          list.appendChild(btn);
+        }
       });
 
       const fb = document.getElementById('formulasFeedbackBox');
@@ -4116,7 +4351,14 @@
       });
 
       const pct = Math.round((correct / total) * 100);
-      saveFormulaBest(setObj.id, correct, total);
+      if (!setObj.isMistakesDrill) saveFormulaBest(setObj.id, correct, total);
+      formulasState.lastWrongs = wrongs.map((w) => w.q);
+      const retryFormMistBtn = document.getElementById('retryFormulasMistakesBtn');
+      if (retryFormMistBtn) {
+        retryFormMistBtn.classList.toggle('hidden', wrongs.length === 0);
+        if (wrongs.length > 0) retryFormMistBtn.textContent = `🎯 تدرّب على أخطائي فقط (${wrongs.length})`;
+      }
+      if (pct >= 90) { launchConfetti(); playSound('win'); }
 
       document.getElementById('formulasResBadge').textContent = setObj.badge || 'القوانين';
       document.getElementById('formulasResTitle').textContent = setObj.title;
@@ -5384,7 +5626,7 @@
     function getCmdItems() {
       const items = [
         { icon: '🏠', title: 'الرئيسية ولوحة التحكم', sub: 'العد التنازلي + الرادار + المهام', run: () => switchTab('home') },
-        { icon: '📝', title: 'محاكي الفترة الأولى (110 أسئلة)', sub: 'اختبار كامل بتقييم 3PL-IRT', run: () => switchTab('mocks') },
+        { icon: '📝', title: 'محاكي الفترة الأولى (110 أسئلة)', sub: 'اختبار كامل بالمعيار الموحّد (متوسط 24 • انحراف قوي)', run: () => switchTab('mocks') },
         { icon: '📊', title: 'حاسبة الدرجة والمنحنى', sub: 'التوزيع الطبيعي والانحراف المعياري', run: () => switchTab('calc') },
         { icon: '⚡', title: 'دروس المواد (الفيزياء والرياضيات)', sub: 'تدريب تفاعلي برسومات SVG وشرح فوري', run: () => switchTab('physics') },
         { icon: '📏', title: 'القوانين والمتطابقات', sub: 'تدريب سريع + تحدّي الـ 60 ثانية', run: () => switchTab('formulas') },
@@ -5660,6 +5902,206 @@
       drawHomeRadar();
       renderStudyChecklist();
     });
+
+
+    // ==================== 100X EXAM & PLATFORM INTERACTIONS ====================
+    // 1. Scroll Progress Bar
+    const scrollBar = document.getElementById('scrollProgressBar');
+    window.addEventListener('scroll', () => {
+      if (!scrollBar) return;
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      scrollBar.style.width = docH > 0 ? `${Math.min(100, (window.scrollY / docH) * 100)}%` : '0%';
+    }, { passive: true });
+
+    // 2. Smart Nav Filter & Jump Buttons inside Mock Exam
+    document.querySelectorAll('.nav-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        examState.navFilter = btn.dataset.navFilter || 'all';
+        updateNavStyles();
+      });
+    });
+    const jumpUnansBtn = document.getElementById('jumpFirstUnansweredBtn');
+    if (jumpUnansBtn) {
+      jumpUnansBtn.addEventListener('click', () => {
+        const idx = examState.questions.findIndex((_, i) => examState.answers[i] === undefined);
+        if (idx !== -1) { examState.currentIdx = idx; saveProgress(); renderExamQuestion(); }
+        else showToast('ما شاء الله! أجبت على جميع الأسئلة ✓');
+      });
+    }
+    const jumpFlagBtn = document.getElementById('jumpFirstFlaggedBtn');
+    if (jumpFlagBtn) {
+      jumpFlagBtn.addEventListener('click', () => {
+        const keys = Object.keys(examState.flagged).map(Number).sort((a, b) => a - b);
+        if (keys.length > 0) { examState.currentIdx = keys[0]; saveProgress(); renderExamQuestion(); }
+        else showToast('لا توجد أسئلة مميّزة للمراجعة حالياً');
+      });
+    }
+    const autoAdvToggle = document.getElementById('autoAdvanceToggle');
+    if (autoAdvToggle) {
+      autoAdvToggle.addEventListener('change', (e) => {
+        examState.autoAdvance = e.target.checked;
+        showToast(examState.autoAdvance ? 'تم تفعيل الانتقال التلقائي ⚡' : 'تم إيقاف الانتقال التلقائي');
+      });
+    }
+
+    // 3. Retry Mistakes Only Drills (Mock, Physics/Math, Formulas)
+    const retryMockMistBtn = document.getElementById('retryMockMistakesBtn');
+    if (retryMockMistBtn) {
+      retryMockMistBtn.addEventListener('click', () => {
+        const r = examState.lastResult;
+        if (!r || !Array.isArray(r.wrongItems) || r.wrongItems.length === 0) return;
+        const drillLesson = {
+          id: `mock_mistakes_${examState.mockId}`,
+          badge: 'تدريب مخصّص 🎯',
+          title: `مراجعة أخطائي في ${examState.meta ? examState.meta.title : 'المحاكي'}`,
+          isMistakesDrill: true,
+          questions: r.wrongItems.map((it) => ({ ...it.q, topic: `${it.q.subject} • سؤال #${it.num}` }))
+        };
+        switchTab('physics', false);
+        startPhysicsLesson(drillLesson);
+        showToast(`بدأ تدريب الأخطاء فقط (${drillLesson.questions.length} سؤال) 🎯`);
+      });
+    }
+    const retryPhysMistBtn = document.getElementById('retryPhysicsMistakesBtn');
+    if (retryPhysMistBtn) {
+      retryPhysMistBtn.addEventListener('click', () => {
+        if (!physicsState.lastWrongs || physicsState.lastWrongs.length === 0) return;
+        startPhysicsLesson({
+          id: `${physicsState.activeLesson.id}_mistakes`,
+          badge: 'أخطائي فقط 🎯',
+          title: `أخطائي في: ${physicsState.activeLesson.title}`,
+          isMistakesDrill: true,
+          questions: physicsState.lastWrongs
+        });
+      });
+    }
+    const retryFormMistBtn = document.getElementById('retryFormulasMistakesBtn');
+    if (retryFormMistBtn) {
+      retryFormMistBtn.addEventListener('click', () => {
+        if (!formulasState.lastWrongs || formulasState.lastWrongs.length === 0) return;
+        startFormulaSet({
+          id: `${formulasState.activeSet.id}_mistakes`,
+          badge: 'أخطائي فقط 🎯',
+          title: `أخطائي في: ${formulasState.activeSet.title}`,
+          isMistakesDrill: true,
+          questions: formulasState.lastWrongs
+        });
+      });
+    }
+
+    // 4. Touch Swipe Gestures for iPad / Mobile inside Quizzes
+    function bindSwipe(containerEl, onNext, onPrev) {
+      if (!containerEl) return;
+      let sx = 0, sy = 0;
+      containerEl.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+      }, { passive: true });
+      containerEl.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+          if (dx > 0) onNext(); // RTL: swipe right -> next
+          else onPrev();        // RTL: swipe left -> prev
+        }
+      }, { passive: true });
+    }
+    bindSwipe(mockExamView, () => document.getElementById('nextQBtn').click(), () => document.getElementById('prevQBtn').click());
+    bindSwipe(physicsQuizView, () => document.getElementById('physicsNextBtn').click(), () => document.getElementById('physicsPrevBtn').click());
+    bindSwipe(formulasQuizView, () => document.getElementById('formulasNextBtn').click(), () => document.getElementById('formulasPrevBtn').click());
+
+    // 5. Quick Formula Sheet Modal (Inside Practice Only)
+    const quickFormulaModal = document.getElementById('quickFormulaModal');
+    const openFormulaBtn = document.getElementById('openQuickFormulaSheetBtn');
+    if (openFormulaBtn && quickFormulaModal) {
+      openFormulaBtn.addEventListener('click', () => {
+        quickFormulaModal.classList.remove('hidden');
+        renderKaTeXIn(document.getElementById('quickFormulaBody'));
+      });
+      document.getElementById('closeQuickFormulaBtn').addEventListener('click', () => quickFormulaModal.classList.add('hidden'));
+      quickFormulaModal.addEventListener('click', (e) => { if (e.target === quickFormulaModal) quickFormulaModal.classList.add('hidden'); });
+    }
+
+    // 6. Shortcuts Modal & Extra Pro Hotkeys (F = Flag, S = Scratchpad, ? = Shortcuts)
+    const shortcutsModal = document.getElementById('shortcutsModal');
+    document.querySelectorAll('[data-open-shortcuts]').forEach((b) => b.addEventListener('click', () => shortcutsModal && shortcutsModal.classList.remove('hidden')));
+    if (shortcutsModal) {
+      document.getElementById('closeShortcutsBtn').addEventListener('click', () => shortcutsModal.classList.add('hidden'));
+      shortcutsModal.addEventListener('click', (e) => { if (e.target === shortcutsModal) shortcutsModal.classList.add('hidden'); });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === '?') {
+        if (shortcutsModal) shortcutsModal.classList.toggle('hidden');
+      } else if (e.key === 'Escape') {
+        if (shortcutsModal) shortcutsModal.classList.add('hidden');
+        if (quickFormulaModal) quickFormulaModal.classList.add('hidden');
+        if (submitConfirmModal) submitConfirmModal.classList.add('hidden');
+        closeScratchpad();
+      } else if (e.key.toLowerCase() === 'f') {
+        if (!mocksSection.classList.contains('hidden') && !mockExamView.classList.contains('hidden')) {
+          document.getElementById('flagQBtn').click();
+        }
+      } else if (e.key.toLowerCase() === 's') {
+        const inQuiz = (!mocksSection.classList.contains('hidden') && !mockExamView.classList.contains('hidden'))
+          || (!physicsSection.classList.contains('hidden') && !physicsQuizView.classList.contains('hidden'));
+        if (inQuiz) {
+          if (scratchOverlay && scratchOverlay.classList.contains('hidden')) openScratchpad();
+          else closeScratchpad();
+        }
+      }
+    });
+
+    // 7. Export / Import Local Progress Backup
+    const exportBackupBtn = document.getElementById('exportBackupBtn');
+    const importBackupBtn = document.getElementById('importBackupBtn');
+    const importBackupFile = document.getElementById('importBackupFileInput');
+    if (exportBackupBtn) {
+      exportBackupBtn.addEventListener('click', () => {
+        try {
+          const payload = {};
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('nabthati_')) payload[k] = localStorage.getItem(k);
+          }
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `nabthati-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 3000);
+          showToast('تم حفظ نسخة احتياطية من تقدمك بنجاح 💾');
+        } catch { showToast('تعذّر تصدير النسخة الاحتياطية'); }
+      });
+    }
+    if (importBackupBtn && importBackupFile) {
+      importBackupBtn.addEventListener('click', () => importBackupFile.click());
+      importBackupFile.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const obj = JSON.parse(String(reader.result || '{}'));
+            let restored = 0;
+            Object.entries(obj).forEach(([k, v]) => {
+              if (k.startsWith('nabthati_') && typeof v === 'string') {
+                localStorage.setItem(k, v);
+                restored++;
+              }
+            });
+            showToast(`تمت استعادة ${restored} عنصر من تقدمك بنجاح — جارٍ التحديث ✨`);
+            setTimeout(() => location.reload(), 1200);
+          } catch { showToast('ملف النسخة الاحتياطية غير صالح'); }
+        };
+        reader.readAsText(file);
+      });
+    }
 
     window.__nabthatiReady = true;
   </script>

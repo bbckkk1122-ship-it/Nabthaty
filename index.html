@@ -1302,14 +1302,31 @@
           </div>
         </div>
 
-        <!-- المعيار الموحد لحساب الدرجة -->
+        <!-- اختيار طريقة حساب درجة المحاكي -->
         <div class="bento-card p-5 sm:p-6 space-y-4">
-          <div class="p-4 rounded-2xl border-2 border-emerald-600/80 bg-emerald-50/70 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-sm font-extrabold text-emerald-900">التقدير الموحّد للمنصة 🎯 (مطابق للحاسبة)</div>
-              <div id="studentsStatsSummary" class="text-xs text-emerald-700 mt-1">تُحسب درجة المحاكي بنفس معادلة الحاسبة الموحدة تماماً لضمان تطابق التوقع.</div>
+              <h3 class="text-sm sm:text-base font-black text-slate-900">طريقة حساب درجتك في المحاكي</h3>
+              <p class="text-xs text-slate-500 font-medium">بدّل بين المعيار الموحّد أو الحسبة التنافسية حسب متوسط أخطاء الطلاب ووزن كل سؤال</p>
             </div>
-            <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold shrink-0">حسبة موحّدة ✓</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button id="scoreModeDefaultBtn" type="button" class="text-right p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 transition cursor-pointer flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-black text-emerald-900">🎯 المعيار الموحّد للمنصة</span>
+                <span id="scoreModeDefaultPill" class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold shrink-0">مفعّل ✓</span>
+              </div>
+              <p class="text-xs text-emerald-800/90 font-medium leading-relaxed">حسبة ثابتة ومطابقة تماماً للحاسبة الرسمية في المنصة بوزن 75% للعلمي و25% للمهارات.</p>
+            </button>
+
+            <button id="scoreModeStudentsBtn" type="button" class="text-right p-4 rounded-2xl border border-slate-200 bg-slate-50/70 hover:border-teal-400 transition cursor-pointer flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-black text-slate-900">📊 متوسط أخطاء الطلاب + وزن كل سؤال</span>
+                <span id="scoreModeStudentsPill" class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[11px] font-extrabold shrink-0">اختر</span>
+              </div>
+              <p id="studentsStatsSummary" class="text-xs text-slate-600 font-medium leading-relaxed">يحسب درجتك مقارنةً بمتوسط أخطاء مختبري المحاكي مع ترجيح وزن كل سؤال حسب صعوبته.</p>
+            </button>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
             <div id="subjectBreakdown" class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs font-bold"></div>
@@ -2089,7 +2106,7 @@
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 
-    const APP_VERSION = '18';
+    const APP_VERSION = '19';
     const MIN_VALID_DURATION_SECONDS = 600;
     const STATS_API_URL = 'https://script.google.com/macros/s/AKfycbzH1QhH3BS_GunUWUCSzIiFLSLQltYC_E5XsGyiP03w2AwBArX5aQ-qbzRs6sFuxjA6/exec';
 
@@ -3417,12 +3434,113 @@
     }
 
 
+    function computeStudentsWeightedResult(r, liveStats) {
+      const totalQ = TOTAL_SCI + TOTAL_SKILLS;
+      const attempts = (liveStats && liveStats.attempts > 0) ? liveStats.attempts : 0;
+      const hasLiveQ = attempts >= 5 && Array.isArray(liveStats.qCorrect) && liveStats.qCorrect.length >= totalQ;
+
+      // تجهيز قائمة الأسئلة وبتات الإجابة (مع توافق كامل للمحاولات القديمة)
+      const qList = (Array.isArray(r.questionsSlim) && r.questionsSlim.length === totalQ)
+        ? r.questionsSlim
+        : [
+            ...Array.from({ length: TOTAL_SKILLS }, () => ({ section: 'skills', pPrior: 0.72 })),
+            ...Array.from({ length: TOTAL_SCI }, () => ({ section: 'sci', pPrior: 0.72 }))
+          ];
+      let bits = (typeof r.answersBitstring === 'string' && r.answersBitstring.length === totalQ) ? r.answersBitstring : '';
+      if (!bits) {
+        let skLeft = r.skillsMistakes || 0;
+        let scLeft = r.sciMistakes || 0;
+        bits = qList.map((qs) => {
+          if (qs.section === 'skills') { if (skLeft > 0) { skLeft--; return '0'; } return '1'; }
+          if (scLeft > 0) { scLeft--; return '0'; } return '1';
+        }).join('');
+      }
+
+      const pPriors = qList.map((qs) => clamp(typeof qs.pPrior === 'number' ? qs.pPrior : 0.72, 0.10, 0.95));
+      let ps;
+      if (hasLiveQ) {
+        ps = pPriors.map((pr, i) => clamp((liveStats.qCorrect[i] + 2 * pr) / (attempts + 2), 0.10, 0.95));
+      } else if (attempts > 0 && liveStats.totalMistakesSum >= 0) {
+        const empMeanCorrect = clamp(totalQ - (liveStats.totalMistakesSum / attempts), 10, totalQ - 5);
+        let lo = -4, hi = 4;
+        for (let iter = 0; iter < 24; iter++) {
+          const mid = 0.5 * (lo + hi);
+          let sum = 0;
+          for (let i = 0; i < totalQ; i++) sum += 1 / (1 + Math.exp(-(Math.log(pPriors[i] / (1 - pPriors[i])) + mid)));
+          if (sum < empMeanCorrect) lo = mid; else hi = mid;
+        }
+        const delta = 0.5 * (lo + hi);
+        ps = pPriors.map((pr) => clamp(1 / (1 + Math.exp(-(Math.log(pr / (1 - pr)) + delta))), 0.10, 0.95));
+      } else {
+        ps = pPriors;
+      }
+
+      const scoreSec = (indices, rho) => {
+        const rawW = indices.map((i) => 0.50 + 1.00 * ps[i]);
+        const meanW = rawW.reduce((a, b) => a + b, 0) / rawW.length;
+        const ws = rawW.map((w) => w / meanW);
+        let mu = 0, x = 0, varInd = 0;
+        indices.forEach((idx, k) => {
+          const w = ws[k];
+          mu += w * ps[idx];
+          if (bits[idx] === '1') x += w;
+          varInd += w * w * ps[idx] * (1 - ps[idx]);
+        });
+        const sd = Math.max(1, Math.sqrt(varInd * (1 + rho * (indices.length - 1))));
+        const z = (x - mu) / sd;
+        const sc = clamp(650 + 100 * z, 0, 1000);
+        return { sc, z, sd, ws };
+      };
+
+      const sciIdx = [], skIdx = [];
+      qList.forEach((qs, i) => { if (qs.section === 'skills') skIdx.push(i); else sciIdx.push(i); });
+
+      const sciRes = scoreSec(sciIdx, 0.065);
+      const skRes = scoreSec(skIdx, 0.055);
+      const totalRaw = clamp(0.75 * sciRes.sc + 0.25 * skRes.sc, 0, 1000);
+      const zWeighted = (totalRaw - 650) / 100;
+
+      // خريطة فقدان النقاط الموزون لكل سؤال على حدة
+      const perItemLost = new Array(totalQ).fill(6);
+      sciIdx.forEach((idx, k) => {
+        perItemLost[idx] = Math.max(1, Math.round((100 * sciRes.ws[k] / sciRes.sd) * 0.75));
+      });
+      skIdx.forEach((idx, k) => {
+        perItemLost[idx] = Math.max(1, Math.round((100 * skRes.ws[k] / skRes.sd) * 0.25));
+      });
+
+      const pctNorm = (() => {
+        const s = zWeighted < 0 ? -1 : 1, x = Math.abs(zWeighted) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
+        const e = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+        return clamp(0.5 * (1 + s * e) * 100, 0.1, 99.9);
+      })();
+      const topPct = Math.max(0.1, 100 - pctNorm);
+      const percentileText = pctNorm >= 50
+        ? `تتجاوز تقريباً ${pctNorm.toFixed(1)}% من مختبري هذا المحاكي (ضمن أفضل ${topPct.toFixed(1)}%)`
+        : `أعلى من ~${pctNorm.toFixed(1)}% من مختبري هذا المحاكي`;
+
+      const meanMistakes = attempts > 0 ? (liveStats.totalMistakesSum / attempts) : (totalQ - ps.reduce((a, b) => a + b, 0));
+      return {
+        totalScore: Math.round(totalRaw),
+        sciScore: Math.round(sciRes.sc),
+        skillsScore: Math.round(skRes.sc),
+        zWeighted,
+        percentileText,
+        perItemLost,
+        ps,
+        attempts,
+        hasLiveQ,
+        meanMistakes
+      };
+    }
+
     function renderMockResult() {
       const r = examState.lastResult;
       if (!r) return;
       const liveStats = getEffectiveMockStats(examState.mockId);
       r.stats = liveStats;
       const attempts = liveStats.attempts || 0;
+      const isStudentsMode = examState.scoreMode === 'students';
 
       const unifiedMockState = {
         sciConfirmed: r.sciMistakes,
@@ -3438,18 +3556,23 @@
         cachedUnified = computeLocalCalibratedCalc(unifiedMockState);
         calcCache.set(mockCalcKey, cachedUnified);
       }
-      const calcRes = cachedUnified.mid;
+      const unifiedRes = cachedUnified.mid;
+      const studentsRes = computeStudentsWeightedResult(r, liveStats);
+
+      const activeRes = isStudentsMode ? studentsRes : unifiedRes;
       const sciOneBetter = computeSingleScenario(Math.max(0, r.sciMistakes - 1), r.skillsMistakes, 1000);
       const skOneBetter = computeSingleScenario(r.sciMistakes, Math.max(0, r.skillsMistakes - 1), 1000);
-      const sciMarginalLoss = Math.max(1, sciOneBetter.totalScore - calcRes.totalScore);
-      const skMarginalLoss = Math.max(1, skOneBetter.totalScore - calcRes.totalScore);
+      const sciMarginalLoss = Math.max(1, sciOneBetter.totalScore - unifiedRes.totalScore);
+      const skMarginalLoss = Math.max(1, skOneBetter.totalScore - unifiedRes.totalScore);
 
       const itemDiagnostics = Array.isArray(r.questionsSlim) ? r.questionsSlim.map((qs, idx) => {
         const pctRaw = (attempts >= 5 && Array.isArray(liveStats.qCorrect) && liveStats.qCorrect.length > idx)
           ? (liveStats.qCorrect[idx] / attempts)
           : (typeof qs.pPrior === 'number' ? qs.pPrior : 0.72);
         const pctCorrect = Math.round(clamp(pctRaw, 0.05, 0.98) * 100);
-        const baseLost = qs.section === 'skills' ? skMarginalLoss : sciMarginalLoss;
+        const baseLost = isStudentsMode
+          ? studentsRes.perItemLost[idx]
+          : (qs.section === 'skills' ? skMarginalLoss : sciMarginalLoss);
         const impactLevel = pctCorrect >= 80 ? 'عالي' : (pctCorrect >= 65 ? 'متوسط' : 'منخفض');
         const impactColor = pctCorrect >= 80
           ? 'bg-rose-50 text-rose-700 border-rose-200'
@@ -3458,30 +3581,69 @@
       }) : null;
 
       document.getElementById('resMockTitle').textContent = `نتيجة ${examState.meta.title}`;
-      document.getElementById('resPredictedScore').textContent = calcRes.totalScore;
-      document.getElementById('resSciScore').textContent = calcRes.sciScore;
+      document.getElementById('resPredictedScore').textContent = activeRes.totalScore;
+      document.getElementById('resSciScore').textContent = activeRes.sciScore;
       document.getElementById('resSciMistakes').textContent = `${r.sciMistakes} أخطاء من 88`;
-      document.getElementById('resSkillsScore').textContent = calcRes.skillsScore;
+      document.getElementById('resSkillsScore').textContent = activeRes.skillsScore;
       document.getElementById('resSkillsMistakes').textContent = `${r.skillsMistakes} أخطاء من 22`;
       document.getElementById('resTotalCorrect').textContent = `${110 - r.totalMistakes} / 110`;
-      document.getElementById('resZScore').textContent = `${calcRes.zWeighted >= 0 ? '+' : ''}${calcRes.zWeighted.toFixed(2)}σ`;
+      document.getElementById('resZScore').textContent = `${activeRes.zWeighted >= 0 ? '+' : ''}${activeRes.zWeighted.toFixed(2)}σ`;
 
-      document.getElementById('resModeDesc').textContent = `${cachedUnified.percentileText} • محسوبة بالنظام الموحّد للمنصة.`;
+      document.getElementById('resModeDesc').textContent = isStudentsMode
+        ? `${studentsRes.percentileText} • محسوبة حسب متوسط أخطاء الطلاب ووزن كل سؤال.`
+        : `${cachedUnified.percentileText} • محسوبة بالمعيار الموحّد للمنصة.`;
 
       const calBadge = document.getElementById('resCalibrationBadge');
       if (calBadge) {
-        calBadge.textContent = '🎯 تقدير موحّد للمنصة (مطابق للحاسبة)';
-        calBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-white/15 text-emerald-50 border border-white/20 mt-1';
+        if (isStudentsMode) {
+          calBadge.textContent = attempts > 0
+            ? `📊 متوسط أخطاء الطلاب (${studentsRes.meanMistakes.toFixed(1)} خطأ • ${attempts} محاولة) + وزن كل سؤال`
+            : '📊 حسب وزن وصعوبة كل سؤال (قيد تجميع محاولات الطلاب)';
+          calBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-300/20 text-amber-100 border border-amber-300/40 mt-1';
+        } else {
+          calBadge.textContent = '🎯 المعيار الموحّد للمنصة (مطابق للحاسبة)';
+          calBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-white/15 text-emerald-50 border border-white/20 mt-1';
+        }
       }
 
       const durEl = document.getElementById('resDurationText');
       if (durEl) {
         durEl.textContent = r.durationSeconds ? `⏱ الوقت المستغرق: ${formatTime(r.durationSeconds)}` : '';
       }
+
+      // تحديث أزرار التبديل بين الطريقتين
+      const defBtn = document.getElementById('scoreModeDefaultBtn');
+      const stuBtn = document.getElementById('scoreModeStudentsBtn');
+      const defPill = document.getElementById('scoreModeDefaultPill');
+      const stuPill = document.getElementById('scoreModeStudentsPill');
+      if (defBtn && stuBtn) {
+        defBtn.className = !isStudentsMode
+          ? 'text-right p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 transition cursor-pointer flex flex-col justify-between gap-2'
+          : 'text-right p-4 rounded-2xl border border-slate-200 bg-slate-50/70 hover:border-emerald-400 transition cursor-pointer flex flex-col justify-between gap-2';
+        stuBtn.className = isStudentsMode
+          ? 'text-right p-4 rounded-2xl border-2 border-teal-600 bg-teal-50/70 transition cursor-pointer flex flex-col justify-between gap-2'
+          : 'text-right p-4 rounded-2xl border border-slate-200 bg-slate-50/70 hover:border-teal-400 transition cursor-pointer flex flex-col justify-between gap-2';
+      }
+      if (defPill && stuPill) {
+        defPill.textContent = !isStudentsMode ? 'مفعّل ✓' : 'اختر';
+        defPill.className = !isStudentsMode
+          ? 'px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold shrink-0'
+          : 'px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[11px] font-extrabold shrink-0';
+        stuPill.textContent = isStudentsMode ? 'مفعّل ✓' : 'اختر';
+        stuPill.className = isStudentsMode
+          ? 'px-2.5 py-0.5 rounded-full bg-teal-600 text-white text-[11px] font-extrabold shrink-0'
+          : 'px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[11px] font-extrabold shrink-0';
+      }
+
       const stuSumEl = document.getElementById('studentsStatsSummary');
       if (stuSumEl) {
-        const liveAvgTxt = attempts > 0 ? ` • متوسط أخطاء طلاب المنصة: ${(liveStats.totalMistakesSum / attempts).toFixed(1)} (${attempts} محاولة)` : '';
-        stuSumEl.textContent = `تُحسب درجتك بنفس نظام التقدير الموحّد في الحاسبة${liveAvgTxt}`;
+        if (attempts > 0) {
+          const avgM = (liveStats.totalMistakesSum / attempts).toFixed(1);
+          const weightSrc = studentsRes.hasLiveQ ? 'وأوزان فعلية لكل سؤال من إجابات الطلاب' : 'وأوزان صعوبة لكل سؤال';
+          stuSumEl.textContent = `متوسط أخطاء الطلاب: ${avgM} (${attempts} محاولة مكتملة) ${weightSrc} • درجتك بهذا النظام: ${studentsRes.totalScore}`;
+        } else {
+          stuSumEl.textContent = `يرجّح وزن كل سؤال حسب صعوبته مقارنةً بأداء الطلاب • درجتك التقديرية بهذا النظام: ${studentsRes.totalScore}`;
+        }
       }
 
       const breakdown = document.getElementById('subjectBreakdown');
@@ -3584,6 +3746,11 @@
       renderKaTeXIn(reviewList);
     }
 
+    const scoreModeDefaultBtn = document.getElementById('scoreModeDefaultBtn');
+    const scoreModeStudentsBtn = document.getElementById('scoreModeStudentsBtn');
+    if (scoreModeDefaultBtn) scoreModeDefaultBtn.addEventListener('click', () => { examState.scoreMode = 'default'; renderMockResult(); });
+    if (scoreModeStudentsBtn) scoreModeStudentsBtn.addEventListener('click', () => { examState.scoreMode = 'students'; renderMockResult(); });
+
     const shareMockResBtn = document.getElementById('shareMockResBtn');
     if (shareMockResBtn) {
       shareMockResBtn.addEventListener('click', () => {
@@ -3592,7 +3759,8 @@
         const score = document.getElementById('resPredictedScore').textContent;
         const subjectsLine = Object.entries(r.bySubject).map(([s, d]) => `${s}: ${d.correct}/${d.total}`).join(' | ');
         const durLine = r.durationSeconds ? `\n⏱ الوقت: ${formatTime(r.durationSeconds)}` : '';
-        const text = `نتيجتي في ${examState.meta.title} (التحصيلي المبكر):\n🎯 الدرجة المتوقعة: ${score} من 1000\n✅ الإجابات الصحيحة: ${110 - r.totalMistakes} / 110\n📊 ${subjectsLine}${durLine}\n\nجرّب المحاكيات من هنا:\n${window.location.href}`;
+        const modeLbl = examState.scoreMode === 'students' ? 'متوسط أخطاء الطلاب + وزن كل سؤال' : 'المعيار الموحّد';
+        const text = `نتيجتي في ${examState.meta.title} (التحصيلي المبكر):\n🎯 الدرجة المتوقعة (${modeLbl}): ${score} من 1000\n✅ الإجابات الصحيحة: ${110 - r.totalMistakes} / 110\n📊 ${subjectsLine}${durLine}\n\nجرّب المحاكيات من هنا:\n${window.location.href}`;
         copyWithFeedback(shareMockResBtn, text, 'نسخ نتيجتي في المحاكي 📋');
       });
     }
@@ -4633,7 +4801,7 @@
         if (!r) return;
         const subjects = Object.entries(r.bySubject || {}).map(([s, d]) => `${s}: ${d.correct}/${d.total}`);
         exportScoreCardImage({
-          badge: 'نتيجة المحاكي الإلكتروني • Nabthati',
+          badge: examState.scoreMode === 'students' ? 'نتيجة المحاكي (حسب الطلاب ووزن الأسئلة) • Nabthati' : 'نتيجة المحاكي الإلكتروني (المعيار الموحّد) • Nabthati',
           title: examState.meta ? examState.meta.title : 'محاكي الفترة الأولى',
           score: document.getElementById('resPredictedScore').textContent,
           maxCap: 1000,

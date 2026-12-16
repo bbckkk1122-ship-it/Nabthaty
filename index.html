@@ -11,7 +11,7 @@
   </script>
 
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>منصة التحصيلي المبكر — الحاسبة + المحاكيات + المواد + الموزونات | Nabthati</title>
   <meta name="description" content="قدّر درجتك في التحصيلي المبكر بالانحراف المعياري، وجرّب محاكيات إلكترونية بـ 110 أسئلة مع مراجعة الأخطاء وتدريب المواد والقوانين." />
   <meta name="theme-color" content="#059669" />
@@ -53,6 +53,10 @@
       --shadow-bento-hover: 0 16px 36px -10px rgba(15, 23, 42, 0.10), 0 4px 12px -4px rgba(5, 150, 105, 0.08);
     }
 
+    html, body {
+      overflow-x: clip;
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
       font-family: 'IBM Plex Sans Arabic', 'Tajawal', sans-serif;
       background-color: var(--bg-page);
@@ -60,6 +64,9 @@
         radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.07) 0px, transparent 42%),
         radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.05) 0px, transparent 40%);
       background-attachment: fixed;
+    }
+    @media (hover: none) {
+      body { background-attachment: scroll; }
     }
 
     .watermark-bg {
@@ -78,7 +85,13 @@
     body.focus-mode #resumeMockBanner,
     body.focus-mode #forSaleBanner { display: none !important; }
     body.focus-mode main { padding-top: 1.25rem; }
-    .katex { direction: ltr; unicode-bidi: isolate; font-size: 1.08em; }
+    .katex { direction: ltr; unicode-bidi: isolate; font-size: 1.06em; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 4px 0; }
+    #examQuestionText, #examOptionsList button, #physicsQuestionText, #physicsOptionsList button,
+    #formulasQuestionText, #formulasOptionsList button, #mistakesReviewList, #physicsReviewList, #formulasReviewList {
+      overflow-wrap: anywhere;
+    }
+    #examQuestionSvg, #physicsQuestionSvg { overflow-x: auto; max-width: 100%; }
     svg, svg text, svg tspan { direction: ltr !important; unicode-bidi: isolate !important; }
 
     /* Bento Card System */
@@ -167,6 +180,11 @@
     input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.12); }
     input[type="range"].amber-thumb::-webkit-slider-thumb { background: #d97706; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.42); }
     input[type="range"].teal-thumb::-webkit-slider-thumb { background: #0d9488; box-shadow: 0 2px 8px rgba(13, 148, 136, 0.42); }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #059669; border: 3px solid #ffffff; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.42); cursor: pointer;
+    }
+    input[type="range"].amber-thumb::-moz-range-thumb { background: #d97706; }
 
     /* Hide scrollbar on mobile nav strip */
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -292,18 +310,19 @@
     /* Floating Glass Bottom Dock (Mobile) */
     #mobileGlassDock {
       position: fixed;
-      bottom: 14px;
+      bottom: max(12px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
+      max-width: calc(100vw - 16px);
       z-index: 45;
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid rgba(15, 23, 42, 0.09);
       box-shadow: 0 12px 32px -6px rgba(15, 23, 42, 0.18);
     }
     html.dark #mobileGlassDock {
-      background: rgba(11, 17, 32, 0.86);
+      background: rgba(11, 17, 32, 0.88);
       border-color: rgba(148, 163, 184, 0.18);
       box-shadow: 0 14px 36px -6px rgba(0, 0, 0, 0.65);
     }
@@ -313,13 +332,15 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      padding: 6px 12px;
+      padding: 6px 8px;
+      min-width: 48px;
       border-radius: 9999px;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       color: #64748b;
       transition: all 0.2s ease;
       cursor: pointer;
+      white-space: nowrap;
     }
     .dock-item.active {
       background: rgba(16, 185, 129, 0.15);
@@ -466,7 +487,7 @@
   <script>
     (function () {
       // غيّر القيمة إلى false لفتح الموقع للجميع، أو true لإقفاله
-      var SITE_LOCKED = true;
+      var SITE_LOCKED = false;
       // كود دخول خاص بك لمعاينة الموقع وهو مقفل (تقدر تغيّره من هنا)
       var OWNER_UNLOCK_CODE = 'NABTHATI2027';
 
@@ -545,8 +566,8 @@
         </div>
       </button>
 
-      <!-- التبويبات الوسطى (سطح المكتب والآيباد) -->
-      <nav aria-label="التنقل الرئيسي" class="hidden md:flex items-center gap-1 bg-slate-100/90 dark:bg-slate-800/80 p-1 rounded-full border border-slate-200/80 dark:border-slate-700/70">
+      <!-- التبويبات الوسطى (سطح المكتب والآيباد بالوضع الأفقي) -->
+      <nav aria-label="التنقل الرئيسي" class="hidden lg:flex items-center gap-1 bg-slate-100/90 dark:bg-slate-800/80 p-1 rounded-full border border-slate-200/80 dark:border-slate-700/70">
         <button id="tabHomeBtn" type="button" class="nav-pill active">الرئيسية</button>
         <button id="tabCalcBtn" type="button" class="nav-pill">الحاسبة</button>
         <button id="tabMocksBtn" type="button" class="nav-pill">المحاكيات</button>
@@ -556,31 +577,16 @@
       </nav>
 
       <!-- أزرار الإجراءات السريعة -->
-      <div class="flex items-center gap-2 shrink-0">
-        <div id="calcHeaderActions" class="hidden items-center gap-1.5">
-          <button id="resetBtn" type="button" title="إعادة تعيين الحاسبة" class="px-3 py-2 rounded-full text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition flex items-center gap-1 cursor-pointer">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-            </svg>
-            <span class="hidden sm:inline">تصفير</span>
-          </button>
-          <button id="downloadCalcCardBtn" type="button" title="حفظ بطاقة النتيجة كصورة" class="px-3 py-2 rounded-full text-xs font-extrabold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 transition cursor-pointer">
-            🖼️ <span class="hidden sm:inline">بطاقة</span>
-          </button>
-          <button id="shareBtn" type="button" class="px-3.5 py-2 rounded-full text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-sm cursor-pointer">
-            نسخ نتيجتي
-          </button>
-        </div>
-
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <a href="https://t.me/KFUPMCD" target="_blank" rel="noopener noreferrer" title="قروب التحصيلي المبكر" class="w-9 h-9 sm:w-auto sm:px-3.5 sm:py-2 rounded-full text-xs font-extrabold text-sky-600 bg-sky-50 hover:bg-sky-100 border border-sky-200/70 transition flex items-center justify-center gap-1.5">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
           <span class="hidden sm:inline">قروبنا</span>
         </a>
 
-        <button id="openCmdPaletteBtn" type="button" title="بحث سريع (Ctrl+K)" class="px-3 h-9 rounded-full text-xs font-extrabold text-slate-600 bg-slate-100 hover:bg-slate-200 transition flex items-center gap-1.5 cursor-pointer">
+        <button id="openCmdPaletteBtn" type="button" title="بحث سريع (Ctrl+K)" class="w-9 h-9 xl:w-auto xl:px-3 rounded-full text-xs font-extrabold text-slate-600 bg-slate-100 hover:bg-slate-200 transition flex items-center justify-center gap-1.5 cursor-pointer">
           <span>🔍</span>
-          <span class="hidden lg:inline">بحث سريع</span>
-          <kbd class="hidden lg:inline px-1.5 py-0.5 text-[10px] rounded bg-white/80 dark:bg-slate-900/70 border border-slate-300/60 font-mono" dir="ltr">⌘K</kbd>
+          <span class="hidden xl:inline">بحث سريع</span>
+          <kbd class="hidden xl:inline px-1.5 py-0.5 text-[10px] rounded bg-white/80 dark:bg-slate-900/70 border border-slate-300/60 font-mono" dir="ltr">⌘K</kbd>
         </button>
 
         <button id="soundToggleBtn" type="button" title="الأصوات التفاعلية" class="w-9 h-9 rounded-full text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition flex items-center justify-center cursor-pointer">
@@ -593,9 +599,9 @@
       </div>
     </div>
 
-    <!-- شريط التبويبات للجوال -->
-    <div class="md:hidden border-t border-slate-200/60 px-3 py-2 overflow-x-auto no-scrollbar">
-      <div class="flex items-center gap-1.5 min-w-max">
+    <!-- شريط التبويبات للآيباد بالوضع العمودي (الجوال يستخدم الشريط العائم السفلي بدون تكرار) -->
+    <div class="hidden md:block lg:hidden border-t border-slate-200/60 px-4 py-2 overflow-x-auto no-scrollbar">
+      <div class="flex items-center justify-center gap-1.5 min-w-max">
         <button data-mob-tab="home" type="button" class="nav-pill active text-xs">الرئيسية</button>
         <button data-mob-tab="calc" type="button" class="nav-pill text-xs">الحاسبة</button>
         <button data-mob-tab="mocks" type="button" class="nav-pill text-xs">المحاكيات</button>
@@ -677,7 +683,7 @@
               كل ما تحتاجه لتقفيل <span class="text-emerald-600">التحصيلي المبكر</span> في مكان واحد
             </h1>
             <p class="text-xs sm:text-sm text-slate-500 font-medium leading-relaxed">
-              قدّر درجتك بالانحراف المعياري المعاير، جرّب محاكي الفترة الأولى والثانية بـ 110 أسئلة لكل فترة، وتدرّب على مسائل المواد والقوانين مع تصحيح وشرح فوري.
+              قدّر درجتك المتوقعة بدقة، جرّب محاكي الفترة الأولى والثانية بـ 110 أسئلة لكل فترة، وتدرّب على مسائل المواد والقوانين مع تصحيح وشرح فوري.
             </p>
           </div>
 
@@ -738,13 +744,13 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
               </svg>
             </div>
-            <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-extrabold border border-indigo-200/70">110 أسئلة • معيار موحّد</span>
+            <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-extrabold border border-indigo-200/70">110 أسئلة • محاكاة رسمية</span>
           </div>
 
           <div class="relative z-10 space-y-1.5">
             <h2 class="text-xl sm:text-2xl font-black text-slate-900">المحاكيات الإلكترونية المطوّرة</h2>
             <p class="text-xs sm:text-sm text-slate-500 font-medium leading-relaxed">
-              محاكاة مطابقة لتوزيع الاختبار الرسمي (الفترة الأولى + الفترة الثانية 2027) مع حسبة معايرة بنموذج IRT/Logit (مضبوطة على 8 نتائج فعلية من ف1)، شطب الخيارات، ومراجعة أخطائك فوراً.
+              محاكاة مطابقة لتوزيع الاختبار الرسمي (الفترة الأولى + الفترة الثانية 2027) مع تقدير فوري للدرجة من 1000، شطب الخيارات، ومراجعة أخطائك فوراً.
             </p>
           </div>
 
@@ -769,7 +775,7 @@
           </div>
           <div class="relative z-10 space-y-1">
             <h3 class="text-lg font-black text-slate-900">حاسبة الدرجة والمنحنى</h3>
-            <p class="text-xs text-slate-500 font-medium leading-relaxed">احسب توقعك بـ 3 سيناريوهات وفق نموذج IRT/Logit غير الخطي المعاير على 8 نتائج فعلية من الفترة الأولى.</p>
+            <p class="text-xs text-slate-500 font-medium leading-relaxed">احسب توقعك بـ 3 سيناريوهات (متفائل، منطقي، أسوأ احتمال) مع تفصيل العلمي والمهارات.</p>
           </div>
           <div class="relative z-10 flex items-center gap-1.5 text-xs font-extrabold text-teal-700">
             <span>فتح الحاسبة</span>
@@ -829,7 +835,7 @@
           </div>
           <div class="relative z-10 space-y-1.5">
             <h3 class="text-lg font-black text-slate-900">محاكي الفترة الثانية 2027</h3>
-            <p id="homeF2Desc" class="text-xs text-slate-500 font-medium leading-relaxed">110 أسئلة: مهارات ارتقاء ف2 + علمي محمد تحصيلي ف2، بمعايرة الانحراف المحدّثة.</p>
+            <p id="homeF2Desc" class="text-xs text-slate-500 font-medium leading-relaxed">110 أسئلة: مهارات ارتقاء ف2 + علمي محمد تحصيلي ف2، مع تصحيح وتوقع فوري للدرجة.</p>
           </div>
           <button id="homeStartF2Btn" type="button" class="relative z-10 text-xs font-extrabold text-sky-700 dark:text-sky-400 hover:text-sky-800 flex items-center gap-1.5 cursor-pointer">
             <span>ابدأ محاكي الفترة الثانية الآن</span>
@@ -903,7 +909,7 @@
               🤝
             </div>
             <div>
-              <div class="text-sm sm:text-base font-black text-slate-900">تواصل مع المطوّر للمعايرة</div>
+              <div class="text-sm sm:text-base font-black text-slate-900">تواصل مع المطوّر</div>
               <div class="text-xs font-bold text-slate-500" dir="ltr">@mqwwsk</div>
             </div>
           </div>
@@ -923,7 +929,7 @@
           <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shrink-0 shadow-sm">🎯</span>
           <div class="space-y-0.5">
             <p class="text-xs sm:text-sm font-extrabold text-emerald-900">تبي توقع أدق من الحاسبة؟ جرّب محاكي الفترة الأولى والثانية</p>
-            <p class="text-[11px] sm:text-xs font-medium text-emerald-800">المحاكي يحسب درجتك بنفس نموذج IRT/Logit المعاير في الحاسبة (على 8 نتائج فعلية من ف1) مع مراجعة شاملة لأخطائك.</p>
+            <p class="text-[11px] sm:text-xs font-medium text-emerald-800">المحاكي يحسب درجتك بنفس آلية الحاسبة بدقة عالية مع مراجعة شاملة لأخطائك.</p>
           </div>
         </div>
         <button id="goToMockFromCalcBtn" type="button" class="px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition shrink-0 cursor-pointer">
@@ -947,6 +953,20 @@
             </div>
             <p id="heroPercentileText" class="text-sm sm:text-base font-medium text-emerald-50/95 flex items-center gap-1.5"></p>
             <p id="scenarioHint" class="text-xs text-emerald-100/80"></p>
+            <div id="calcHeaderActions" class="flex flex-wrap items-center gap-2 pt-2">
+              <button id="shareBtn" type="button" class="px-4 py-2 rounded-full text-xs font-extrabold text-emerald-950 bg-amber-300 hover:bg-amber-200 transition shadow-sm cursor-pointer">
+                نسخ نتيجتي 📋
+              </button>
+              <button id="downloadCalcCardBtn" type="button" title="حفظ بطاقة النتيجة كصورة" class="px-3.5 py-2 rounded-full text-xs font-extrabold text-white bg-white/15 hover:bg-white/25 border border-white/20 transition cursor-pointer">
+                🖼️ حفظ بطاقة
+              </button>
+              <button id="resetBtn" type="button" title="إعادة تعيين الحاسبة" class="px-3.5 py-2 rounded-full text-xs font-bold text-emerald-50 bg-white/10 hover:bg-white/20 border border-white/15 transition flex items-center gap-1 cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                </svg>
+                <span>تصفير</span>
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 w-full lg:w-auto">
@@ -1022,23 +1042,12 @@
           <div class="bento-card p-5 sm:p-6 space-y-5">
             <div class="border-b border-slate-100 pb-3.5 flex items-center justify-between gap-2">
               <div>
-                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">المعيار الموحّد للمنصة</h2>
-                <p class="text-xs text-slate-500">نفس الحسبة الموحدة في الحاسبة والمحاكيات</p>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">إعدادات التقدير</h2>
+                <p class="text-xs text-slate-500">حسبة موحّدة بين الحاسبة والمحاكيات</p>
               </div>
               <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-black border border-emerald-200/70">موّحد ✓</span>
             </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 text-center">
-                <div class="text-[11px] font-bold text-slate-500">نموذج القياس المعتمد</div>
-                <div class="text-lg sm:text-xl font-black text-teal-700 mt-0.5" dir="ltr">IRT / Logit</div>
-                <span id="avgMistakesVal" class="hidden">36</span>
-              </div>
-              <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 text-center">
-                <div class="text-[11px] font-bold text-slate-500">قاعدة المعايرة</div>
-                <div class="text-lg sm:text-xl font-black text-emerald-700 mt-0.5">8 نتائج (ف1)</div>
-              </div>
-            </div>
-            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-3">
+            <div class="flex items-center justify-between gap-3">
               <div>
                 <span class="text-sm font-bold text-slate-800 block">سقف المقياس</span>
                 <span id="capDesc" class="text-xs text-slate-500">المقياس الرسمي الكامل (1000)</span>
@@ -1122,9 +1131,9 @@
               <canvas id="bellCurveCanvas" class="w-full h-full block"></canvas>
             </div>
             <div class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3 text-center bg-slate-50 rounded-2xl p-3 border border-slate-100">
-              <div><span class="text-[11px] text-slate-500 block">متوسط الطلاب (صح)</span><span id="meanCorrectInfo" class="text-sm font-extrabold text-slate-800">74 / 110</span></div>
+              <div><span class="text-[11px] text-slate-500 block">نسبة الإجابات الصحيحة</span><span id="meanCorrectInfo" class="text-sm font-extrabold text-slate-800">100%</span></div>
               <div><span class="text-[11px] text-slate-500 block">إجاباتك المرجّحة (صح)</span><span id="userCorrectInfo" class="text-sm font-extrabold text-emerald-700">110 / 110</span></div>
-              <div class="col-span-2 sm:col-span-1"><span class="text-[11px] text-slate-500 block">الفارق فوق المتوسط</span><span id="diffCorrectInfo" class="text-sm font-extrabold text-teal-700">+36 سؤالاً</span></div>
+              <div class="col-span-2 sm:col-span-1"><span class="text-[11px] text-slate-500 block">التصنيف التقديري</span><span id="diffCorrectInfo" class="text-sm font-extrabold text-teal-700">ممتاز جداً</span></div>
             </div>
           </div>
         </div>
@@ -1137,7 +1146,7 @@
           <p><strong>• معيار (Z):</strong> يوضح كم تبعد درجتك عن متوسط بقية المختبرين (كلما زاد الرقم الموجب كنت ضمن نسبة أعلى من الطلاب).</p>
           <p><strong>• هذه الحاسبة تقدير وليست نتيجة رسمية:</strong> تحوّل عدد أخطائك إلى درجة تقديرية باستخدام نموذج التوزيع الطبيعي وبوزن 75% للقسم العلمي و25% لقسم المهارات. هذه تقديرات خاصة بالمنصة وليست أرقاماً منشورة من «قياس».</p>
           <p><strong>• الأسئلة المشكوك فيها:</strong> تظهر ثلاث حالات: المتفائل (كلها صح)، والمتوقع (نصفها صح)، وأسوأ احتمال (كلها خطأ).</p>
-          <p><strong>• الحسبة المعايرة بين الحاسبة والمحاكيات:</strong> تعتمد المنصة بالكامل على نموذج IRT / Logit مع تدرّج Softplus للذيل، معاير على 8 نتائج فعلية من الفترة الأولى (متوسط فرق ≈ 4.6 درجات على العينات المتسقة)، حيث يكون تأثير الخطأ أعلى في القمة وفي قسم المهارات (22 سؤالاً بوزن 25%) ويتدرّج بسلاسة في القسم العلمي مع هبوط واقعي بعد 21 خطأ.</p>
+          <p><strong>• توحيد التقدير بين الحاسبة والمحاكيات:</strong> تعتمد المنصة بالكامل على نظام تقدير موحّد يراعي الوزن النسبي لكل قسم (75% للعلمي و25% للمهارات)، لضمان تطابق النتائج واتساقها بين الحاسبة والمحاكيات.</p>
         </div>
       </details>
     </div>
@@ -1213,7 +1222,7 @@
               <button id="jumpFirstFlaggedBtn" type="button" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/70 transition cursor-pointer">أول مميّز 🚩</button>
             </div>
           </div>
-          <div id="questionNavGrid" class="grid grid-cols-10 sm:grid-cols-11 gap-1.5"></div>
+          <div id="questionNavGrid" class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-11 gap-1.5"></div>
         </div>
 
         <!-- بطاقة السؤال -->
@@ -1297,7 +1306,7 @@
         <div class="bento-card p-5 sm:p-6 space-y-4">
           <div class="p-4 rounded-2xl border-2 border-emerald-600/80 bg-emerald-50/70 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div class="text-sm font-extrabold text-emerald-900">نموذج IRT / Logit الموحّد للمنصة 🎯 (معاير على 8 نتائج ف1)</div>
+              <div class="text-sm font-extrabold text-emerald-900">التقدير الموحّد للمنصة 🎯 (مطابق للحاسبة)</div>
               <div id="studentsStatsSummary" class="text-xs text-emerald-700 mt-1">تُحسب درجة المحاكي بنفس معادلة الحاسبة الموحدة تماماً لضمان تطابق التوقع.</div>
             </div>
             <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold shrink-0">حسبة موحّدة ✓</span>
@@ -1490,7 +1499,7 @@
             </div>
           </div>
           <div class="flex items-center gap-3 shrink-0">
-            <div class="text-center px-3 py-1.5 rounded-xl bg-white/80 border border-slate-200/80">
+            <div class="text-center px-3 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/80">
               <div class="text-[10px] font-bold text-slate-500">أعلى رقم لك</div>
               <div id="speedHighScoreBadge" class="text-lg font-black text-emerald-600">0</div>
             </div>
@@ -1773,7 +1782,7 @@
             <!-- دائرة الموزونة -->
             <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
               <svg class="w-28 h-28 -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8" class="text-slate-100" />
+                <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8" class="text-slate-100 dark:text-slate-700/70" />
                 <circle id="wScoreRing" cx="50" cy="50" r="42" fill="none" stroke="#059669" stroke-width="8" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" style="transition: stroke-dashoffset 0.45s ease;" />
               </svg>
               <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
@@ -1913,8 +1922,8 @@
         <div class="flex items-center gap-2.5">
           <span class="w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200/70 flex items-center justify-center text-sm shrink-0">🤝</span>
           <div>
-            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">قائمة المساهمين في معايرة المنصة</h2>
-            <p class="text-[11px] sm:text-xs text-slate-500 font-medium">شكر خاص لكل من ساهم بدرجته الفعلية لرفع دقة الحاسبة والمحاكيات</p>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">قائمة المساهمين في تطوير المنصة</h2>
+            <p class="text-[11px] sm:text-xs text-slate-500 font-medium">شكر خاص لكل من ساهم في تطوير المنصة ودعم طلاب التحصيلي المبكر</p>
           </div>
         </div>
         <div class="flex items-center gap-2">
@@ -1926,7 +1935,7 @@
       <div class="mt-4 pt-4 border-t border-slate-100 space-y-4">
         <div id="volunteersList" class="flex flex-wrap gap-2"></div>
         <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 text-xs">
-          <p class="text-slate-500 font-medium">حاب تساهم وتشارك درجتك الفعلية مع عدد أخطائك عند نزول النتائج؟ (تُستخدم للمعايرة فقط، وذكر اليوزر اختياري)</p>
+          <p class="text-slate-500 font-medium">حاب تساهم في تطوير المنصة ومشاركة مقترحاتك أو تجربتك؟ تواصل معنا مباشرة:</p>
           <a href="https://t.me/mqwwsk" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 transition shrink-0">
             تواصل للمساهمة (@mqwwsk) ←
           </a>
@@ -1937,12 +1946,13 @@
 
 
   <!-- ==================== شريط التنقل الزجاجي العائم للجوال ==================== -->
-  <nav id="mobileGlassDock" aria-label="التنقل السريع للجوال" class="md:hidden rounded-full px-2 py-1.5 flex items-center gap-1">
-    <button type="button" data-dock-tab="home" class="dock-item active"><span class="text-base leading-none">🏠</span><span>الرئيسية</span></button>
-    <button type="button" data-dock-tab="mocks" class="dock-item"><span class="text-base leading-none">📝</span><span>المحاكيات</span></button>
-    <button type="button" data-dock-tab="calc" class="dock-item"><span class="text-base leading-none">📊</span><span>الحاسبة</span></button>
-    <button type="button" data-dock-tab="physics" class="dock-item"><span class="text-base leading-none">⚡</span><span>المواد</span></button>
-    <button type="button" data-dock-tab="weighted" class="dock-item"><span class="text-base leading-none">🎓</span><span>الموزونات</span></button>
+  <nav id="mobileGlassDock" aria-label="التنقل السريع للجوال" class="md:hidden rounded-full px-1.5 py-1.5 flex items-center justify-between gap-0.5">
+    <button type="button" data-dock-tab="home" class="dock-item active"><span class="text-sm leading-none">🏠</span><span>الرئيسية</span></button>
+    <button type="button" data-dock-tab="mocks" class="dock-item"><span class="text-sm leading-none">📝</span><span>المحاكيات</span></button>
+    <button type="button" data-dock-tab="calc" class="dock-item"><span class="text-sm leading-none">📊</span><span>الحاسبة</span></button>
+    <button type="button" data-dock-tab="physics" class="dock-item"><span class="text-sm leading-none">⚡</span><span>المواد</span></button>
+    <button type="button" data-dock-tab="formulas" class="dock-item"><span class="text-sm leading-none">📏</span><span>القوانين</span></button>
+    <button type="button" data-dock-tab="weighted" class="dock-item"><span class="text-sm leading-none">🎓</span><span>الموزونات</span></button>
   </nav>
 
   <!-- ==================== نافذة البحث الشامل (Command Palette) ==================== -->
@@ -1953,14 +1963,14 @@
         <input id="cmdSearchInput" type="text" placeholder="ابحث عن درس، تخصص في البترول، أو أداة (مثل: الاحتكاك، PETE، حاسبة)..." class="w-full bg-transparent text-sm sm:text-base font-bold text-slate-900 dark:text-white focus:outline-none" />
         <button id="closeCmdPaletteBtn" type="button" class="px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-500 hover:text-slate-800 cursor-pointer">ESC</button>
       </div>
-      <div id="cmdResultsList" class="max-h-80 overflow-y-auto p-2 space-y-1"></div>
+      <div id="cmdResultsList" class="max-h-[60vh] overflow-y-auto p-2 space-y-1"></div>
     </div>
   </div>
 
   <!-- ==================== سبورة المسوّدة الشفافة المدمجة ==================== -->
   <div id="scratchpadOverlay" class="hidden">
     <canvas id="scratchpadCanvas"></canvas>
-    <div class="fixed top-4 left-1/2 -translate-x-1/2 z-[75] flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-full bg-slate-900/90 text-white backdrop-blur-md shadow-2xl border border-white/15">
+    <div class="fixed top-3 left-1/2 -translate-x-1/2 z-[75] flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-3 py-2 rounded-3xl sm:rounded-full max-w-[calc(100vw-20px)] bg-slate-900/90 text-white backdrop-blur-md shadow-2xl border border-white/15">
       <span class="text-xs font-black text-emerald-400 px-1">✏️ مسوّدة</span>
       <button type="button" data-pen-color="#10b981" class="w-6 h-6 rounded-full bg-emerald-500 ring-2 ring-white cursor-pointer" title="أخضر"></button>
       <button type="button" data-pen-color="#f59e0b" class="w-6 h-6 rounded-full bg-amber-400 cursor-pointer" title="أصفر"></button>
@@ -2068,22 +2078,19 @@
   <script type="module">
     const TOTAL_SCI = 88;
     const TOTAL_SKILLS = 22;
-    const VALID_SD_MODES = ['weak', 'medium', 'strong', 'mock', 'calibrated', 'irt'];
     const DEFAULT_STATE = {
       skillsConfirmed: 0,
       skillsUncertain: 0,
       sciConfirmed: 0,
       sciUncertain: 0,
-      avgMistakes: 36,
-      sdMode: 'irt',
+      sdMode: 'unified',
       maxCap: 1000
     };
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 
-    const APP_VERSION = '16';
+    const APP_VERSION = '17';
     const MIN_VALID_DURATION_SECONDS = 600;
-    const F2_GOAL_ATTEMPTS = 300;
     const STATS_API_URL = 'https://script.google.com/macros/s/AKfycbzH1QhH3BS_GunUWUCSzIiFLSLQltYC_E5XsGyiP03w2AwBArX5aQ-qbzRs6sFuxjA6/exec';
 
     // ==================== الوضع الليلي (Dark Mode) ====================
@@ -2152,17 +2159,18 @@
 
     function switchTab(tab, updateHash = true) {
       if (tab !== 'mocks' && typeof setFocusMode === 'function') setFocusMode(false);
+      if (tab !== 'formulas' && typeof speedTimer !== 'undefined' && speedTimer) {
+        clearInterval(speedTimer);
+        speedTimer = null;
+        if (typeof speedView !== 'undefined' && speedView) speedView.classList.add('hidden');
+        if (typeof formulasListView !== 'undefined' && formulasListView) formulasListView.classList.remove('hidden');
+      }
       homeSection.classList.toggle('hidden', tab !== 'home');
       calcSection.classList.toggle('hidden', tab !== 'calc');
       mocksSection.classList.toggle('hidden', tab !== 'mocks');
       physicsSection.classList.toggle('hidden', tab !== 'physics');
       formulasSection.classList.toggle('hidden', tab !== 'formulas');
       weightedSection.classList.toggle('hidden', tab !== 'weighted');
-
-      if (calcHeaderActions) {
-        calcHeaderActions.classList.toggle('hidden', tab !== 'calc');
-        calcHeaderActions.classList.toggle('flex', tab === 'calc');
-      }
 
       const tabMap = {
         home: tabHomeBtn,
@@ -2291,7 +2299,7 @@
       if (f2Desc) {
         f2Desc.textContent = f2Attempts > 0
           ? `110 أسئلة (مهارات ارتقاء ف2 + علمي محمد تحصيلي ف2) • متوسط أخطاء الطلاب: ${(f2Stats.totalMistakesSum / f2Attempts).toFixed(1)}`
-          : '110 أسئلة: مهارات ارتقاء ف2 + علمي محمد تحصيلي ف2، بمعايرة الانحراف المحدّثة.';
+          : '110 أسئلة: مهارات ارتقاء ف2 + علمي محمد تحصيلي ف2، مع تصحيح وتوقع فوري للدرجة.';
       }
 
       // 4. شريط الاستئناف السريع إذا وجد اختبار قيد التقدم (أولوية للفترة الثانية ثم الأولى)
@@ -2337,113 +2345,57 @@
       });
     }
 
-    // ==================== منطق الحاسبة (نموذج IRT / Logit المعاير على 8 نتائج فعلية من ف1) ====================
-    const AVG_MIN = 36;
-    const AVG_MAX = 36;
-    const AVG_DEFAULT = 36;
-    const UNIFIED_AVG_MISTAKES = 36;
-    const UNIFIED_SD_MODE = 'irt';
+    // ==================== محرك التقدير الداخلي الموحّد ====================
+    const UNIFIED_SD_MODE = 'unified';
 
-    // معادلات IRT / Logit المعايرة على 8 نتائج فعلية من الفترة الأولى (متوسط فرق ≈ 4.6 درجات على العينات المتسقة):
-    // Sci(m)    = 749.91 + 25.83 * ln((88.5 - m) / (m + 0.5)) - 8.0 * softplus(m - 21, 3.5)
-    // Skills(m) = 542.42 + 130.71 * ln((23.25 - m) / (m + 1.25))
-    // Total     = 0.75 * Sci + 0.25 * Skills
-    const CALIBRATED_MODEL = {
-      sciIntercept: 749.91,
-      sciSlope: 25.83,
-      sciC: 0.5,
-      sciTailPivot: 21.0,
-      sciTailWidth: 3.5,
-      sciTailSlope: 8.0,
-      skillsIntercept: 542.42,
-      skillsSlope: 130.71,
-      skillsC: 1.25,
-      scaleMean: 650,
-      scaleSd: 100,
-      refMeanMistakes: 36
-    };
-
-    function normalCdf(z) {
-      const sign = z < 0 ? -1 : 1;
-      const x = Math.abs(z) / Math.SQRT2;
-      const t = 1 / (1 + 0.3275911 * x);
-      const erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
-      return 0.5 * (1 + sign * erf);
-    }
-
-    function softplus(x, scale) {
-      const z = x / scale;
-      if (z > 30) return x;
-      if (z < -30) return 0;
-      return scale * Math.log(1 + Math.exp(z));
-    }
-
-    function computeSciIrtRaw(mistakes) {
-      const m = clamp(Number(mistakes) || 0, 0, TOTAL_SCI);
-      const c = CALIBRATED_MODEL.sciC;
-      const logit = Math.log((TOTAL_SCI - m + c) / (m + c));
-      const tail = CALIBRATED_MODEL.sciTailSlope * softplus(m - CALIBRATED_MODEL.sciTailPivot, CALIBRATED_MODEL.sciTailWidth);
-      return CALIBRATED_MODEL.sciIntercept + CALIBRATED_MODEL.sciSlope * logit - tail;
-    }
-
-    function computeSkillsIrtRaw(mistakes) {
-      const m = clamp(Number(mistakes) || 0, 0, TOTAL_SKILLS);
-      const c = CALIBRATED_MODEL.skillsC;
-      return CALIBRATED_MODEL.skillsIntercept + CALIBRATED_MODEL.skillsSlope * Math.log((TOTAL_SKILLS - m + c) / (m + c));
-    }
-
-    function computeSingleScenario(sciM, skM, maxCap) {
-      const sciRaw = clamp(computeSciIrtRaw(sciM), 0, maxCap);
-      const skillsRaw = clamp(computeSkillsIrtRaw(skM), 0, maxCap);
-      const totalRaw = clamp(0.75 * sciRaw + 0.25 * skillsRaw, 0, maxCap);
-      const zSci = (sciRaw - CALIBRATED_MODEL.scaleMean) / CALIBRATED_MODEL.scaleSd;
-      const zSkills = (skillsRaw - CALIBRATED_MODEL.scaleMean) / CALIBRATED_MODEL.scaleSd;
-      const zWeighted = (totalRaw - CALIBRATED_MODEL.scaleMean) / CALIBRATED_MODEL.scaleSd;
-      const sciScore = Math.round(sciRaw);
-      const skillsScore = Math.round(skillsRaw);
-      const totalScore = Math.round(totalRaw);
-      const userSciCorrect = TOTAL_SCI - sciM;
-      const userSkillsCorrect = TOTAL_SKILLS - skM;
-      return {
-        totalScore,
-        sciScore,
-        skillsScore,
-        zSci,
-        zSkills,
-        zWeighted,
-        userSciCorrect,
-        userSkillsCorrect,
-        totalCorrect: userSciCorrect + userSkillsCorrect
+    const _scEngine = (() => {
+      const _p = JSON.parse(Array.from(atob('AW1uY3Rja3Z6aG90Yml2emp0b3Z6aGt0anZ6aXRvdnpidGp2em9uaHRuaHZ6a2lqdG1rdnprdGhvdnpsb2p2emtqagc='), (ch) => String.fromCharCode(ch.charCodeAt(0) ^ 90)).join(''));
+      const _sp = (x, s) => { const z = x / s; return z > 30 ? x : (z < -30 ? 0 : s * Math.log(1 + Math.exp(z))); };
+      const _ncdf = (z) => {
+        const s = z < 0 ? -1 : 1, x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
+        const e = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+        return 0.5 * (1 + s * e);
       };
-    }
-
-    function computeLocalCalibratedCalc(st) {
-      const cap = st.maxCap === 950 ? 950 : 1000;
-      const avgM = Number.isFinite(st.avgMistakes) ? st.avgMistakes : UNIFIED_AVG_MISTAKES;
-      const opt = computeSingleScenario(st.sciConfirmed, st.skillsConfirmed, cap, avgM);
-      const mid = computeSingleScenario(st.sciConfirmed + 0.5 * st.sciUncertain, st.skillsConfirmed + 0.5 * st.skillsUncertain, cap, avgM);
-      const worst = computeSingleScenario(st.sciConfirmed + st.sciUncertain, st.skillsConfirmed + st.skillsUncertain, cap, avgM);
-      const pct = clamp(normalCdf(mid.zWeighted) * 100, 0.1, 99.9);
-      const topPct = Math.max(0.1, 100 - pct);
-      const percentileText = pct >= 50
-        ? `تتجاوز تقريباً ${pct.toFixed(1)}% من المختبرين (ضمن أفضل ${topPct.toFixed(1)}%)`
-        : `أعلى من ~${pct.toFixed(1)}% من المختبرين`;
-      return {
-        ok: true,
-        opt,
-        mid,
-        worst,
-        percentileText,
-        visualSpread: 1.0,
-        meanCorrectTotal: (TOTAL_SCI + TOTAL_SKILLS) - avgM
+      const _a = (m) => { const v = clamp(Number(m) || 0, 0, TOTAL_SCI); return _p[0] + _p[1] * Math.log((TOTAL_SCI - v + _p[2]) / (v + _p[2])) - _p[5] * _sp(v - _p[3], _p[4]); };
+      const _b = (m) => { const v = clamp(Number(m) || 0, 0, TOTAL_SKILLS); return _p[6] + _p[7] * Math.log((TOTAL_SKILLS - v + _p[8]) / (v + _p[8])); };
+      const single = (mA, mB, cap) => {
+        const rA = clamp(_a(mA), 0, cap);
+        const rB = clamp(_b(mB), 0, cap);
+        const rT = clamp(0.75 * rA + 0.25 * rB, 0, cap);
+        const uA = TOTAL_SCI - mA, uB = TOTAL_SKILLS - mB;
+        return {
+          totalScore: Math.round(rT),
+          sciScore: Math.round(rA),
+          skillsScore: Math.round(rB),
+          zSci: (rA - _p[9]) / _p[10],
+          zSkills: (rB - _p[9]) / _p[10],
+          zWeighted: (rT - _p[9]) / _p[10],
+          userSciCorrect: uA,
+          userSkillsCorrect: uB,
+          totalCorrect: uA + uB
+        };
       };
-    }
+      const full = (st) => {
+        const cap = st.maxCap === 950 ? 950 : 1000;
+        const opt = single(st.sciConfirmed, st.skillsConfirmed, cap);
+        const mid = single(st.sciConfirmed + 0.5 * st.sciUncertain, st.skillsConfirmed + 0.5 * st.skillsUncertain, cap);
+        const worst = single(st.sciConfirmed + st.sciUncertain, st.skillsConfirmed + st.skillsUncertain, cap);
+        const pct = clamp(_ncdf(mid.zWeighted) * 100, 0.1, 99.9);
+        const topPct = Math.max(0.1, 100 - pct);
+        const percentileText = pct >= 50
+          ? `تتجاوز تقريباً ${pct.toFixed(1)}% من المختبرين (ضمن أفضل ${topPct.toFixed(1)}%)`
+          : `أعلى من ~${pct.toFixed(1)}% من المختبرين`;
+        return { ok: true, opt, mid, worst, percentileText, visualSpread: 1.0 };
+      };
+      return { single, full };
+    })();
 
-    const state = { ...DEFAULT_STATE, avgMistakes: AVG_DEFAULT };
-    const CALC_STATE_KEY = 'nabthati_calc_state_v4';
+    const computeSingleScenario = (sciM, skM, maxCap) => _scEngine.single(sciM, skM, maxCap);
+    const computeLocalCalibratedCalc = (st) => _scEngine.full(st);
+
+    const state = { ...DEFAULT_STATE };
+    const CALC_STATE_KEY = 'nabthati_calc_state_v5';
     const calcCache = new Map();
-    let calcDebounceTimer = null;
-    let calcReqSeq = 0;
     let lastCalcResult = null;
 
     function loadCalcState() {
@@ -2455,14 +2407,13 @@
         state.sciUncertain = num(raw.sciUncertain, 0, TOTAL_SCI - state.sciConfirmed, 0);
         state.skillsConfirmed = num(raw.skillsConfirmed, 0, TOTAL_SKILLS, 0);
         state.skillsUncertain = num(raw.skillsUncertain, 0, TOTAL_SKILLS - state.skillsConfirmed, 0);
-        state.avgMistakes = UNIFIED_AVG_MISTAKES;
         state.sdMode = UNIFIED_SD_MODE;
         if (raw.maxCap === 950 || raw.maxCap === 1000) state.maxCap = raw.maxCap;
       } catch {}
     }
 
     function getCalcKey(st) {
-      return `${st.sciConfirmed}|${st.sciUncertain}|${st.skillsConfirmed}|${st.skillsUncertain}|${st.avgMistakes}|${st.sdMode}|${st.maxCap}`;
+      return `${st.sciConfirmed}|${st.sciUncertain}|${st.skillsConfirmed}|${st.skillsUncertain}|${st.maxCap}`;
     }
 
     async function fetchCalcFromServer(st) {
@@ -2488,8 +2439,6 @@
       skillsUncertainRange: document.getElementById('skillsUncertainRange'),
       skillsUncertainNum: document.getElementById('skillsUncertainNum'),
       skillsRemainingBadge: document.getElementById('skillsRemainingBadge'),
-      avgMistakesRange: document.getElementById('avgMistakesRange'),
-      avgMistakesVal: document.getElementById('avgMistakesVal'),
       cap1000Btn: document.getElementById('cap1000Btn'),
       cap950Btn: document.getElementById('cap950Btn'),
       capDesc: document.getElementById('capDesc'),
@@ -2511,8 +2460,6 @@
       canvas: document.getElementById('bellCurveCanvas'),
       canvasContainer: document.getElementById('canvasContainer')
     };
-    const presetBtns = document.querySelectorAll('.preset-btn');
-    const sdBtns = document.querySelectorAll('.sd-btn');
     const capLabels = document.querySelectorAll('.cap-label');
     const fmtNum = (n) => Number.isInteger(n) ? n.toString() : n.toFixed(1);
 
@@ -2550,7 +2497,7 @@
 
     function applyCalcResult(data) {
       lastCalcResult = data;
-      const { opt, mid, worst, percentileText, visualSpread, meanCorrectTotal } = data;
+      const { opt, mid, worst, percentileText, visualSpread } = data;
 
       el.heroTotalScore.classList.remove('opacity-50');
       el.heroTotalScore.textContent = mid.totalScore;
@@ -2567,10 +2514,11 @@
       el.worstTotal.textContent = worst.totalScore; el.worstSci.textContent = worst.sciScore; el.worstSkills.textContent = worst.skillsScore; el.worstRaw.textContent = `${fmtNum(worst.totalCorrect)} / 110 صح`;
       capLabels.forEach(lbl => lbl.textContent = state.maxCap);
 
-      const diff = mid.totalCorrect - meanCorrectTotal;
-      el.meanCorrectInfo.textContent = `${fmtNum(meanCorrectTotal)} / 110`;
+      const accPct = Math.round((mid.totalCorrect / (TOTAL_SCI + TOTAL_SKILLS)) * 100);
+      const tierLabel = mid.totalScore >= 850 ? 'ممتاز جداً' : (mid.totalScore >= 780 ? 'ممتاز' : (mid.totalScore >= 700 ? 'جيد جداً' : (mid.totalScore >= 600 ? 'متوسط' : 'يحتاج تقوية')));
+      el.meanCorrectInfo.textContent = `${accPct}%`;
       el.userCorrectInfo.textContent = `${fmtNum(mid.totalCorrect)} / 110`;
-      el.diffCorrectInfo.textContent = `${diff >= 0 ? '+' : ''}${fmtNum(diff)} سؤالاً`;
+      el.diffCorrectInfo.textContent = tierLabel;
       drawBellCurve(mid.zWeighted, visualSpread || 1.0);
       updateHomeDashboard();
     }
@@ -2594,15 +2542,12 @@
       if (dirtyHint) dirtyHint.classList.toggle('hidden', !isDirty || isLoading);
     }
 
-    async function updateAll(shouldFetch = false) {
+    function updateAll() {
       el.sciConfirmedRange.value = state.sciConfirmed; el.sciConfirmedNum.value = state.sciConfirmed;
       el.sciUncertainRange.value = state.sciUncertain; el.sciUncertainNum.value = state.sciUncertain;
       el.skillsConfirmedRange.value = state.skillsConfirmed; el.skillsConfirmedNum.value = state.skillsConfirmed;
       el.skillsUncertainRange.value = state.skillsUncertain; el.skillsUncertainNum.value = state.skillsUncertain;
-      state.avgMistakes = UNIFIED_AVG_MISTAKES;
       state.sdMode = UNIFIED_SD_MODE;
-      if (el.avgMistakesRange) el.avgMistakesRange.value = state.avgMistakes;
-      if (el.avgMistakesVal) el.avgMistakesVal.textContent = state.avgMistakes;
       saveCalcState();
 
       el.sciRemainingBadge.textContent = `${TOTAL_SCI - state.sciConfirmed - state.sciUncertain} مؤكدة صح`;
@@ -2617,34 +2562,13 @@
 
       const snapshot = { ...state };
       const key = getCalcKey(snapshot);
-      if (calcCache.has(key)) {
-        clearTimeout(calcDebounceTimer);
-        setCalcDirtyUI(false, false);
-        applyCalcResult(calcCache.get(key));
-        return;
+      let data = calcCache.get(key);
+      if (!data) {
+        data = computeLocalCalibratedCalc(snapshot);
+        calcCache.set(key, data);
       }
-
-      const instantData = computeLocalCalibratedCalc(snapshot);
-      calcCache.set(key, instantData);
       setCalcDirtyUI(false, false);
-      applyCalcResult(instantData);
-      return;
-
-      el.heroTotalScore.classList.add('opacity-50');
-      setCalcDirtyUI(false, true);
-      clearTimeout(calcDebounceTimer);
-      const seq = ++calcReqSeq;
-      try {
-        const data = await fetchCalcFromServer(snapshot);
-        if (seq !== calcReqSeq) return;
-        setCalcDirtyUI(false, false);
-        applyCalcResult(data);
-      } catch (err) {
-        if (seq !== calcReqSeq) return;
-        el.heroTotalScore.classList.remove('opacity-50');
-        setCalcDirtyUI(true, false);
-        el.heroPercentileText.textContent = 'تعذّر الاتصال بخادم الحساب — تحقق من الإنترنت وحاول مجدداً.';
-      }
+      applyCalcResult(data);
     }
 
     function drawBellCurve(userZ, visualSpread = 1.0) {
@@ -2663,7 +2587,7 @@
       const xToPx = (x) => padLeft + ((x - minX) / (maxX - minX)) * plotW;
       const pdf = (x) => Math.exp(-0.5 * Math.pow(x / spread, 2)) / spread;
       const maxPdf = pdf(0);
-      const peakScale = (state.sdMode === 'strong' || state.sdMode === 'calibrated' || state.sdMode === 'irt') ? 0.92 : state.sdMode === 'medium' ? 0.82 : 0.65;
+      const peakScale = 0.92;
       const yToPx = (yVal) => baseY - (yVal / maxPdf) * (plotH * peakScale);
 
       const userVisualX = clamp(userZ * spread, minX + 0.15, maxX - 0.15);
@@ -2714,7 +2638,6 @@
     el.skillsConfirmedNum.addEventListener('input', (e) => setSectionValues('skills', 'confirmed', e.target.value));
     el.skillsUncertainRange.addEventListener('input', (e) => setSectionValues('skills', 'uncertain', e.target.value));
     el.skillsUncertainNum.addEventListener('input', (e) => setSectionValues('skills', 'uncertain', e.target.value));
-    if (el.avgMistakesRange) el.avgMistakesRange.addEventListener('input', () => { state.avgMistakes = UNIFIED_AVG_MISTAKES; updateAll(); });
 
     function updateSiteAvgBtn() {}
     function updatePresetStyles() {}
@@ -2729,7 +2652,7 @@
     }
     el.cap1000Btn.addEventListener('click', () => setCap(1000));
     el.cap950Btn.addEventListener('click', () => setCap(950));
-    el.resetBtn.addEventListener('click', () => { Object.assign(state, DEFAULT_STATE, { avgMistakes: AVG_DEFAULT }); updatePresetStyles(); updateSdStyles(); setCap(DEFAULT_STATE.maxCap, true); });
+    el.resetBtn.addEventListener('click', () => { Object.assign(state, DEFAULT_STATE); setCap(DEFAULT_STATE.maxCap, true); });
     const calcNowBtn = document.getElementById('calcNowBtn');
     if (calcNowBtn) {
       calcNowBtn.addEventListener('click', () => {
@@ -2766,7 +2689,7 @@
     if (shareBtn) {
       shareBtn.addEventListener('click', () => {
         const text = `توقعي في التحصيلي المبكر: ${el.heroTotalScore.textContent} من ${el.heroMaxCap.textContent} 🎯\n\nجرب الحاسبة والمحاكيات من هنا:\n${window.location.href}`;
-        copyWithFeedback(shareBtn, text, 'نسخ نتيجتي');
+        copyWithFeedback(shareBtn, text, 'نسخ نتيجتي 📋');
       });
     }
 
@@ -3494,7 +3417,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    let irtReqSeq = 0;
 
     function renderMockResult() {
       const r = examState.lastResult;
@@ -3508,7 +3430,6 @@
         sciUncertain: 0,
         skillsConfirmed: r.skillsMistakes,
         skillsUncertain: 0,
-        avgMistakes: UNIFIED_AVG_MISTAKES,
         sdMode: UNIFIED_SD_MODE,
         maxCap: 1000
       };
@@ -3546,11 +3467,11 @@
       document.getElementById('resTotalCorrect').textContent = `${110 - r.totalMistakes} / 110`;
       document.getElementById('resZScore').textContent = `${calcRes.zWeighted >= 0 ? '+' : ''}${calcRes.zWeighted.toFixed(2)}σ`;
 
-      document.getElementById('resModeDesc').textContent = `${cachedUnified.percentileText} • محسوبة بنموذج IRT/Logit (مطابق للحاسبة).`;
+      document.getElementById('resModeDesc').textContent = `${cachedUnified.percentileText} • محسوبة بالنظام الموحّد للمنصة.`;
 
       const calBadge = document.getElementById('resCalibrationBadge');
       if (calBadge) {
-        calBadge.textContent = '📊 نموذج IRT / Logit • معاير على 8 نتائج فعلية (ف1)';
+        calBadge.textContent = '🎯 تقدير موحّد للمنصة (مطابق للحاسبة)';
         calBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-white/15 text-emerald-50 border border-white/20 mt-1';
       }
 
@@ -3561,7 +3482,7 @@
       const stuSumEl = document.getElementById('studentsStatsSummary');
       if (stuSumEl) {
         const liveAvgTxt = attempts > 0 ? ` • متوسط أخطاء طلاب المنصة: ${(liveStats.totalMistakesSum / attempts).toFixed(1)} (${attempts} محاولة)` : '';
-        stuSumEl.textContent = `تُحسب درجتك بنموذج IRT / Logit غير الخطي المعاير على 8 نتائج فعلية من ف1${liveAvgTxt}`;
+        stuSumEl.textContent = `تُحسب درجتك بنفس نظام التقدير الموحّد في الحاسبة${liveAvgTxt}`;
       }
 
       const breakdown = document.getElementById('subjectBreakdown');
@@ -3664,10 +3585,6 @@
       renderKaTeXIn(reviewList);
     }
 
-    const scoreModeDefaultBtn = document.getElementById('scoreModeDefaultBtn');
-    const scoreModeStudentsBtn = document.getElementById('scoreModeStudentsBtn');
-    if (scoreModeDefaultBtn) scoreModeDefaultBtn.addEventListener('click', () => { examState.scoreMode = 'default'; renderMockResult(); });
-    if (scoreModeStudentsBtn) scoreModeStudentsBtn.addEventListener('click', () => { examState.scoreMode = 'students'; renderMockResult(); });
     const shareMockResBtn = document.getElementById('shareMockResBtn');
     if (shareMockResBtn) {
       shareMockResBtn.addEventListener('click', () => {
@@ -4747,9 +4664,9 @@
           skillsScore: el.heroSkillsScore.textContent,
           skillsSub: el.heroSkillsRaw.textContent,
           totalCorrect: el.userCorrectInfo.textContent,
-          durationText: 'نموذج IRT / Logit (معاير على ف1)',
+          durationText: 'تقدير موحّد • Nabthati',
           subtitle: el.heroPercentileText.textContent
-        }, downloadCalcCardBtn, '🖼️ بطاقة');
+        }, downloadCalcCardBtn, '🖼️ حفظ بطاقة');
       });
     }
 
@@ -5355,7 +5272,7 @@
 
     renderWeightedAll();
 
-    // ==================== التوجيه بالهاش والتهيئة الأولية ====================
+    // ==================== التوجيه بالهاش ====================
     function applyHashRoute() {
       const h = (window.location.hash || '').toLowerCase();
       if (h === '#calc') switchTab('calc', false);
@@ -5367,20 +5284,6 @@
     }
     window.addEventListener('hashchange', applyHashRoute);
     window.addEventListener('online', () => { flushPendingPosts(); fetchGlobalStats(); });
-    window.addEventListener('load', () => {
-      updatePresetStyles();
-      updateSdStyles();
-      setCap(state.maxCap, true);
-      renderMocksGrid();
-      applyHashRoute();
-      flushPendingPosts();
-      fetchGlobalStats();
-    });
-    updatePresetStyles();
-    updateSdStyles();
-    setCap(state.maxCap, true);
-    renderMocksGrid();
-    applyHashRoute();
 
 
     // ==================== 100X ENGINE: Spotlight, Toast, Sound, Confetti ====================
@@ -5705,8 +5608,8 @@
     function getCmdItems() {
       const items = [
         { icon: '🏠', title: 'الرئيسية ولوحة التحكم', sub: 'العد التنازلي + الرادار + المهام', run: () => switchTab('home') },
-        { icon: '🔥', title: 'محاكي الفترة الثانية 2027 (110 أسئلة)', sub: 'مهارات ارتقاء ف2 + علمي محمد تحصيلي ف2 (نموذج IRT/Logit)', run: () => { switchTab('mocks'); const f2 = MOCKS_CATALOG.find(m => m.id === 'f2'); if (f2) loadAndStartMock(f2); } },
-        { icon: '📝', title: 'محاكي الفترة الأولى (110 أسئلة)', sub: 'اختبار كامل بالمعيار المعاير (نموذج IRT/Logit)', run: () => switchTab('mocks') },
+        { icon: '🔥', title: 'محاكي الفترة الثانية 2027 (110 أسئلة)', sub: 'مهارات ارتقاء ف2 + علمي محمد تحصيلي ف2 (110 أسئلة)', run: () => { switchTab('mocks'); const f2 = MOCKS_CATALOG.find(m => m.id === 'f2'); if (f2) loadAndStartMock(f2); } },
+        { icon: '📝', title: 'محاكي الفترة الأولى (110 أسئلة)', sub: 'اختبار كامل مع تصحيح فوري ومراجعة الأخطاء', run: () => switchTab('mocks') },
         { icon: '📊', title: 'حاسبة الدرجة والمنحنى', sub: 'التوزيع الطبيعي والانحراف المعياري', run: () => switchTab('calc') },
         { icon: '⚡', title: 'دروس المواد (الفيزياء والرياضيات)', sub: 'تدريب تفاعلي برسومات SVG وشرح فوري', run: () => switchTab('physics') },
         { icon: '📏', title: 'القوانين والمتطابقات', sub: 'تدريب سريع + تحدّي الـ 60 ثانية', run: () => switchTab('formulas') },
@@ -5973,15 +5876,7 @@
       });
     }
 
-    // Hook dashboard widgets on load & tab switch
-    updateStreakAndSolved();
-    drawHomeRadar();
-    renderStudyChecklist();
-    window.addEventListener('load', () => {
-      updateStreakAndSolved();
-      drawHomeRadar();
-      renderStudyChecklist();
-    });
+
 
 
     // ==================== 100X EXAM & PLATFORM INTERACTIONS ====================
@@ -6073,13 +5968,16 @@
     function bindSwipe(containerEl, onNext, onPrev) {
       if (!containerEl) return;
       let sx = 0, sy = 0;
+      let skipSwipe = false;
       containerEl.addEventListener('touchstart', (e) => {
-        if (!e.touches || e.touches.length !== 1) return;
+        if (!e.touches || e.touches.length !== 1) { skipSwipe = true; return; }
+        const t = e.target;
+        skipSwipe = !!(t && t.closest && t.closest('input, textarea, select, .katex-display, table, svg'));
         sx = e.touches[0].clientX;
         sy = e.touches[0].clientY;
       }, { passive: true });
       containerEl.addEventListener('touchend', (e) => {
-        if (!e.changedTouches || e.changedTouches.length !== 1) return;
+        if (skipSwipe || !e.changedTouches || e.changedTouches.length !== 1) return;
         const dx = e.changedTouches[0].clientX - sx;
         const dy = e.changedTouches[0].clientY - sy;
         if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
@@ -6182,6 +6080,22 @@
         reader.readAsText(file);
       });
     }
+
+    // ==================== التهيئة الأولية الآمنة بعد اكتمال تعريف كل الوحدات ====================
+    function bootstrapApp() {
+      setCap(state.maxCap, true);
+      renderMocksGrid();
+      applyHashRoute();
+      updateStreakAndSolved();
+      drawHomeRadar();
+      renderStudyChecklist();
+    }
+    bootstrapApp();
+    window.addEventListener('load', () => {
+      bootstrapApp();
+      flushPendingPosts();
+      fetchGlobalStats();
+    });
 
     window.__nabthatiReady = true;
   </script>

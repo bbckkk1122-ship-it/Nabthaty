@@ -224,7 +224,7 @@
     html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-200\/80 { border-color: #24324a !important; }
     html.dark input[type="number"] { background-color: #0b1120 !important; border-color: #334155 !important; color: #34d399 !important; }
     html.dark input[type="range"] { background: #334155; }
-    html.dark .bg-emerald-50, html.dark .bg-emerald-50\/60 { background-color: rgba(6, 78, 59, 0.32) !important; border-color: rgba(16, 185, 129, 0.38) !important; }
+    html.dark .bg-emerald-50, html.dark .bg-emerald-50\/60, html.dark .bg-emerald-50\/70 { background-color: rgba(6, 78, 59, 0.32) !important; border-color: rgba(16, 185, 129, 0.38) !important; }
     html.dark .text-emerald-900, html.dark .text-emerald-800, html.dark .text-emerald-800\/90 { color: #a7f3d0 !important; }
     html.dark .text-emerald-700 { color: #34d399 !important; }
     html.dark input[type="text"], html.dark select { background-color: #0f172a !important; border-color: #334155 !important; color: #f8fafc !important; }
@@ -2107,7 +2107,7 @@
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 
-    const APP_VERSION = '20';
+    const APP_VERSION = '21';
     const MIN_VALID_DURATION_SECONDS = 600;
     const STATS_API_URL = 'https://script.google.com/macros/s/AKfycbzH1QhH3BS_GunUWUCSzIiFLSLQltYC_E5XsGyiP03w2AwBArX5aQ-qbzRs6sFuxjA6/exec';
 
@@ -2479,6 +2479,7 @@
     };
     const capLabels = document.querySelectorAll('.cap-label');
     const fmtNum = (n) => Number.isInteger(n) ? n.toString() : n.toFixed(1);
+    const fmtZ = (z) => (Math.abs(z) < 0.005 ? '0.00σ' : `${z > 0 ? '+' : ''}${z.toFixed(2)}σ`);
 
     function formatMathText(str) {
       if (!str) return '';
@@ -2523,7 +2524,7 @@
       el.heroSciRaw.textContent = `${fmtNum(mid.userSciCorrect)} / ${TOTAL_SCI} صح`;
       el.heroSkillsScore.textContent = mid.skillsScore;
       el.heroSkillsRaw.textContent = `${fmtNum(mid.userSkillsCorrect)} / ${TOTAL_SKILLS} صح`;
-      el.heroZScore.textContent = `${mid.zWeighted >= 0 ? '+' : ''}${mid.zWeighted.toFixed(2)}σ`;
+      el.heroZScore.textContent = fmtZ(mid.zWeighted);
       el.heroPercentileText.textContent = percentileText || '';
 
       el.optTotal.textContent = opt.totalScore; el.optSci.textContent = opt.sciScore; el.optSkills.textContent = opt.skillsScore; el.optRaw.textContent = `${fmtNum(opt.totalCorrect)} / 110 صح`;
@@ -2853,9 +2854,10 @@
       try { localStorage.removeItem(`nabthati_mock_progress_${mockId}`); } catch {}
     }
 
+    const GLOBAL_STATS_CACHE_KEY = 'nabthati_global_stats_cache_v1';
     let globalStatsCache = {};
 
-    function fetchWithTimeout(url, opts = {}, ms = 8000) {
+    function fetchWithTimeout(url, opts = {}, ms = 15000) {
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), ms);
       return fetch(url, { ...opts, signal: ctrl.signal }).finally(() => clearTimeout(t));
@@ -2876,6 +2878,11 @@
       return out;
     }
 
+    try {
+      const cachedRaw = JSON.parse(localStorage.getItem(GLOBAL_STATS_CACHE_KEY) || 'null');
+      if (cachedRaw && typeof cachedRaw === 'object') globalStatsCache = sanitizeGlobalStats(cachedRaw);
+    } catch {}
+
     function getLocalMockStats(mockId) {
       try {
         const raw = localStorage.getItem(`nabthati_mock_stats_${mockId}`);
@@ -2891,14 +2898,15 @@
       return getLocalMockStats(mockId);
     }
 
-    async function fetchGlobalStats() {
+    async function fetchGlobalStats(retryLeft = 1) {
       if (!STATS_API_URL) return;
       try {
-        const res = await fetchWithTimeout(STATS_API_URL);
-        if (!res.ok) return;
+        const res = await fetchWithTimeout(STATS_API_URL, {}, 15000);
+        if (!res.ok) throw new Error('bad status');
         const data = await res.json();
         if (data && typeof data === 'object') {
           globalStatsCache = sanitizeGlobalStats(data);
+          try { localStorage.setItem(GLOBAL_STATS_CACHE_KEY, JSON.stringify(globalStatsCache)); } catch {}
           renderMocksGrid();
           updateSiteAvgBtn();
           updateHomeDashboard();
@@ -2907,7 +2915,9 @@
             renderMockResult();
           }
         }
-      } catch {}
+      } catch {
+        if (retryLeft > 0) setTimeout(() => fetchGlobalStats(retryLeft - 1), 2500);
+      }
     }
 
     function getLastAttempt(mockId) {
@@ -3438,7 +3448,7 @@
     function computeStudentsWeightedResult(r, liveStats) {
       const totalQ = TOTAL_SCI + TOTAL_SKILLS;
       const attempts = (liveStats && liveStats.attempts > 0) ? liveStats.attempts : 0;
-      const hasLiveQ = attempts >= 5 && Array.isArray(liveStats.qCorrect) && liveStats.qCorrect.length >= totalQ;
+      const hasLiveQ = attempts >= 10 && Array.isArray(liveStats.qCorrect) && liveStats.qCorrect.length >= totalQ;
 
       // تجهيز قائمة الأسئلة وبتات الإجابة (مع توافق كامل للمحاولات القديمة)
       const qList = (Array.isArray(r.questionsSlim) && r.questionsSlim.length === totalQ)
@@ -3457,28 +3467,32 @@
         }).join('');
       }
 
+      // دمج إحصائيات الطلاب بمرجع قياسي (Bayesian Shrinkage) لمنع انحراف النتيجة عند قلة المحاولات (مثل محاولة واحدة محلية)
+      const PRIOR_N = 20;
+      const PRIOR_MEAN_MISTAKES = 32.5;
+      const rawMeanMistakes = (attempts > 0 && liveStats.totalMistakesSum >= 0) ? (liveStats.totalMistakesSum / attempts) : PRIOR_MEAN_MISTAKES;
+      const effectiveMeanMistakes = (PRIOR_N * PRIOR_MEAN_MISTAKES + attempts * rawMeanMistakes) / (PRIOR_N + attempts);
+
       const pPriors = qList.map((qs) => clamp(typeof qs.pPrior === 'number' ? qs.pPrior : 0.72, 0.10, 0.95));
       let ps;
       if (hasLiveQ) {
-        ps = pPriors.map((pr, i) => clamp((liveStats.qCorrect[i] + 2 * pr) / (attempts + 2), 0.10, 0.95));
-      } else if (attempts > 0 && liveStats.totalMistakesSum >= 0) {
-        const empMeanCorrect = clamp(totalQ - (liveStats.totalMistakesSum / attempts), 10, totalQ - 5);
+        const ITEM_PRIOR_W = 12;
+        ps = pPriors.map((pr, i) => clamp((liveStats.qCorrect[i] + ITEM_PRIOR_W * pr) / (attempts + ITEM_PRIOR_W), 0.10, 0.95));
+      } else {
+        const targetMeanCorrect = clamp(totalQ - effectiveMeanMistakes, 15, totalQ - 5);
         let lo = -4, hi = 4;
         for (let iter = 0; iter < 24; iter++) {
           const mid = 0.5 * (lo + hi);
           let sum = 0;
           for (let i = 0; i < totalQ; i++) sum += 1 / (1 + Math.exp(-(Math.log(pPriors[i] / (1 - pPriors[i])) + mid)));
-          if (sum < empMeanCorrect) lo = mid; else hi = mid;
+          if (sum < targetMeanCorrect) lo = mid; else hi = mid;
         }
         const delta = 0.5 * (lo + hi);
         ps = pPriors.map((pr) => clamp(1 / (1 + Math.exp(-(Math.log(pr / (1 - pr)) + delta))), 0.10, 0.95));
-      } else {
-        ps = pPriors;
       }
 
-      const meanMistakes = attempts > 0 ? (liveStats.totalMistakesSum / attempts) : (totalQ - ps.reduce((a, b) => a + b, 0));
-      // تعديل خط الأساس عند ارتفاع مستوى عينة المختبرين (مثل محاكي ف1 بمتوسط 24 خطأ مقارنة بمتوسط عام ~34 خطأ)
-      const cohortCenter = 650 + clamp((34 - meanMistakes) * 4.8, -25, 55);
+      const meanMistakes = rawMeanMistakes;
+      const cohortCenter = 650 + clamp((34 - effectiveMeanMistakes) * 4.6, -20, 55);
 
       const scoreSec = (indices, rho) => {
         const rawW = indices.map((i) => 0.50 + 1.00 * ps[i]);
@@ -3500,8 +3514,8 @@
       const sciIdx = [], skIdx = [];
       qList.forEach((qs, i) => { if (qs.section === 'skills') skIdx.push(i); else sciIdx.push(i); });
 
-      const sciRes = scoreSec(sciIdx, 0.04);
-      const skRes = scoreSec(skIdx, 0.03);
+      const sciRes = scoreSec(sciIdx, 0.048);
+      const skRes = scoreSec(skIdx, 0.038);
       const totalRaw = clamp(0.75 * sciRes.sc + 0.25 * skRes.sc, 0, 1000);
       const zWeighted = (totalRaw - 650) / 100;
 
@@ -3591,7 +3605,7 @@
       document.getElementById('resSkillsScore').textContent = activeRes.skillsScore;
       document.getElementById('resSkillsMistakes').textContent = `${r.skillsMistakes} أخطاء من 22`;
       document.getElementById('resTotalCorrect').textContent = `${110 - r.totalMistakes} / 110`;
-      document.getElementById('resZScore').textContent = `${activeRes.zWeighted >= 0 ? '+' : ''}${activeRes.zWeighted.toFixed(2)}σ`;
+      document.getElementById('resZScore').textContent = fmtZ(activeRes.zWeighted);
 
       document.getElementById('resModeDesc').textContent = isStudentsMode
         ? `${studentsRes.percentileText} • محسوبة حسب متوسط أخطاء الطلاب ووزن كل سؤال.`
@@ -3600,9 +3614,13 @@
       const calBadge = document.getElementById('resCalibrationBadge');
       if (calBadge) {
         if (isStudentsMode) {
-          calBadge.textContent = attempts > 0
-            ? `📊 متوسط أخطاء الطلاب (${studentsRes.meanMistakes.toFixed(1)} خطأ • ${attempts} محاولة) + وزن كل سؤال`
-            : '📊 حسب وزن وصعوبة كل سؤال (قيد تجميع محاولات الطلاب)';
+          if (attempts >= 10) {
+            calBadge.textContent = `📊 متوسط أخطاء الطلاب (${studentsRes.meanMistakes.toFixed(1)} خطأ • ${attempts} محاولة) + وزن كل سؤال`;
+          } else if (attempts > 0) {
+            calBadge.textContent = `📊 وزن كل سؤال + عيّنة أولية (${attempts} ${attempts === 1 ? 'محاولة' : (attempts === 2 ? 'محاولتان' : 'محاولات')} • مدمجة بالمرجع القياسي)`;
+          } else {
+            calBadge.textContent = '📊 حسب وزن وصعوبة كل سؤال (قيد تجميع محاولات الطلاب)';
+          }
           calBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-300/20 text-amber-100 border border-amber-300/40 mt-1';
         } else {
           calBadge.textContent = '🎯 المعيار الموحّد للمنصة (مطابق للحاسبة)';
@@ -3645,10 +3663,12 @@
 
       const stuSumEl = document.getElementById('studentsStatsSummary');
       if (stuSumEl) {
-        if (attempts > 0) {
+        if (attempts >= 10) {
           const avgM = (liveStats.totalMistakesSum / attempts).toFixed(1);
           const weightSrc = studentsRes.hasLiveQ ? 'وأوزان فعلية لكل سؤال من إجابات الطلاب' : 'وأوزان صعوبة لكل سؤال';
           stuSumEl.textContent = `متوسط أخطاء الطلاب: ${avgM} (${attempts} محاولة مكتملة) ${weightSrc} • درجتك بهذا النظام: ${studentsRes.totalScore}`;
+        } else if (attempts > 0) {
+          stuSumEl.textContent = `عيّنة أولية (${attempts} ${attempts === 1 ? 'محاولة' : (attempts === 2 ? 'محاولتان' : 'محاولات')}) مدمجة بالمرجع القياسي وأوزان صعوبة الأسئلة • درجتك بهذا النظام: ${studentsRes.totalScore}`;
         } else {
           stuSumEl.textContent = `يرجّح وزن كل سؤال حسب صعوبته مقارنةً بأداء الطلاب • درجتك التقديرية بهذا النظام: ${studentsRes.totalScore}`;
         }
@@ -6266,6 +6286,7 @@
       renderStudyChecklist();
     }
     bootstrapApp();
+    fetchGlobalStats();
     window.addEventListener('load', () => {
       bootstrapApp();
       flushPendingPosts();

@@ -684,7 +684,7 @@
           <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
             <div class="bg-slate-50 border border-slate-200/80 rounded-2xl px-4 py-3 text-center min-w-[110px]">
               <div class="text-[11px] font-bold text-slate-500">توقعك الحالي</div>
-              <div id="homeScorePreview" class="text-2xl font-black text-emerald-600 mt-0.5">876</div>
+              <div id="homeScorePreview" class="text-2xl font-black text-emerald-600 mt-0.5">930</div>
               <div class="text-[10px] font-bold text-slate-400">من 1000</div>
             </div>
             <div class="bg-slate-50 border border-slate-200/80 rounded-2xl px-4 py-3 text-center min-w-[110px]">
@@ -744,7 +744,7 @@
           <div class="relative z-10 space-y-1.5">
             <h2 class="text-xl sm:text-2xl font-black text-slate-900">المحاكيات الإلكترونية المطوّرة</h2>
             <p class="text-xs sm:text-sm text-slate-500 font-medium leading-relaxed">
-              محاكاة مطابقة لتوزيع الاختبار الرسمي (الفترة الأولى + الفترة الثانية 2027) مع حسبة معايرة (متوسط 32 خطأ • انحراف معاير)، شطب الخيارات، ومراجعة أخطائك فوراً.
+              محاكاة مطابقة لتوزيع الاختبار الرسمي (الفترة الأولى + الفترة الثانية 2027) مع حسبة معايرة بنموذج IRT/Logit (مضبوطة على 4 نتائج فعلية من ف1)، شطب الخيارات، ومراجعة أخطائك فوراً.
             </p>
           </div>
 
@@ -769,7 +769,7 @@
           </div>
           <div class="relative z-10 space-y-1">
             <h3 class="text-lg font-black text-slate-900">حاسبة الدرجة والمنحنى</h3>
-            <p class="text-xs text-slate-500 font-medium leading-relaxed">احسب توقعك بـ 3 سيناريوهات وفق المعيار المعاير على نتائج الفترة الأولى (متوسط 32 خطأ).</p>
+            <p class="text-xs text-slate-500 font-medium leading-relaxed">احسب توقعك بـ 3 سيناريوهات وفق نموذج IRT/Logit غير الخطي المعاير على 4 نتائج فعلية من الفترة الأولى.</p>
           </div>
           <div class="relative z-10 flex items-center gap-1.5 text-xs font-extrabold text-teal-700">
             <span>فتح الحاسبة</span>
@@ -923,7 +923,7 @@
           <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shrink-0 shadow-sm">🎯</span>
           <div class="space-y-0.5">
             <p class="text-xs sm:text-sm font-extrabold text-emerald-900">تبي توقع أدق من الحاسبة؟ جرّب محاكي الفترة الأولى والثانية</p>
-            <p class="text-[11px] sm:text-xs font-medium text-emerald-800">المحاكي يحسب درجتك بنفس المعيار المعاير للحاسبة (متوسط الأخطاء 32 • انحراف معاير على ف1) مع مراجعة شاملة لأخطائك.</p>
+            <p class="text-[11px] sm:text-xs font-medium text-emerald-800">المحاكي يحسب درجتك بنفس نموذج IRT/Logit المعاير في الحاسبة (على 4 نتائج فعلية من ف1) مع مراجعة شاملة لأخطائك.</p>
           </div>
         </div>
         <button id="goToMockFromCalcBtn" type="button" class="px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition shrink-0 cursor-pointer">
@@ -942,7 +942,7 @@
               التوقع المنطقي (إصابة 50% من الأسئلة المشكوك فيها)
             </div>
             <div class="flex items-baseline gap-3 pt-1">
-              <span id="heroTotalScore" aria-live="polite" class="text-5xl sm:text-6xl font-black tracking-tight">876</span>
+              <span id="heroTotalScore" aria-live="polite" class="text-5xl sm:text-6xl font-black tracking-tight">930</span>
               <span class="text-lg sm:text-xl font-bold text-emerald-100/90">من <span id="heroMaxCap">1000</span></span>
             </div>
             <p id="heroPercentileText" class="text-sm sm:text-base font-medium text-emerald-50/95 flex items-center gap-1.5"></p>
@@ -952,17 +952,17 @@
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 w-full lg:w-auto">
             <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-center">
               <div class="text-xs text-emerald-100 font-medium mb-1">القسم العلمي (75%)</div>
-              <div id="heroSciScore" class="text-2xl sm:text-3xl font-extrabold">885</div>
+              <div id="heroSciScore" class="text-2xl sm:text-3xl font-extrabold">930</div>
               <div id="heroSciRaw" class="text-[11px] text-emerald-200 mt-0.5">88 / 88 صح</div>
             </div>
             <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-center">
               <div class="text-xs text-emerald-100 font-medium mb-1">قسم المهارات (25%)</div>
-              <div id="heroSkillsScore" class="text-2xl sm:text-3xl font-extrabold">850</div>
+              <div id="heroSkillsScore" class="text-2xl sm:text-3xl font-extrabold">930</div>
               <div id="heroSkillsRaw" class="text-[11px] text-emerald-200 mt-0.5">22 / 22 صح</div>
             </div>
             <div class="col-span-2 sm:col-span-1 bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-4 text-center flex flex-col justify-center">
               <div class="text-xs text-emerald-100 font-medium mb-1">معيار الانحراف (Z)</div>
-              <div id="heroZScore" class="text-2xl sm:text-3xl font-extrabold" dir="ltr">+2.26σ</div>
+              <div id="heroZScore" class="text-2xl sm:text-3xl font-extrabold" dir="ltr">+2.80σ</div>
               <div class="text-[11px] text-emerald-200 mt-0.5">فوق متوسط الطلاب</div>
             </div>
           </div>
@@ -1029,12 +1029,13 @@
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 text-center">
-                <div class="text-[11px] font-bold text-slate-500">متوسط الأخطاء المعتمد</div>
-                <div class="text-lg sm:text-xl font-black text-teal-700 mt-0.5"><span id="avgMistakesVal">32</span> خطأ</div>
+                <div class="text-[11px] font-bold text-slate-500">نموذج القياس المعتمد</div>
+                <div class="text-lg sm:text-xl font-black text-teal-700 mt-0.5" dir="ltr">IRT / Logit</div>
+                <span id="avgMistakesVal" class="hidden">36</span>
               </div>
               <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 text-center">
-                <div class="text-[11px] font-bold text-slate-500">قوة الانحراف المعياري</div>
-                <div class="text-lg sm:text-xl font-black text-emerald-700 mt-0.5">معاير (ف1)</div>
+                <div class="text-[11px] font-bold text-slate-500">قاعدة المعايرة</div>
+                <div class="text-lg sm:text-xl font-black text-emerald-700 mt-0.5">4 نتائج (ف1)</div>
               </div>
             </div>
             <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-3">
@@ -1067,13 +1068,13 @@
                   <span id="optRaw" class="text-[11px] font-bold text-slate-400">110 / 110 صح</span>
                 </div>
                 <div class="flex items-baseline gap-1.5 my-2">
-                  <span id="optTotal" class="text-3xl font-black text-slate-900">876</span>
+                  <span id="optTotal" class="text-3xl font-black text-slate-900">930</span>
                   <span class="text-xs font-bold text-slate-400">/ <span class="cap-label">1000</span></span>
                 </div>
               </div>
               <div class="pt-3 border-t border-slate-100 space-y-1.5 text-xs">
-                <div class="flex justify-between"><span class="text-slate-500">العلمي (75%):</span><span id="optSci" class="font-bold text-slate-800">885</span></div>
-                <div class="flex justify-between"><span class="text-slate-500">المهارات (25%):</span><span id="optSkills" class="font-bold text-slate-800">850</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">العلمي (75%):</span><span id="optSci" class="font-bold text-slate-800">930</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">المهارات (25%):</span><span id="optSkills" class="font-bold text-slate-800">930</span></div>
               </div>
             </div>
             <div class="bento-card bg-emerald-50/60 p-5 border-2 border-emerald-500 flex flex-col justify-between">
@@ -1083,13 +1084,13 @@
                   <span id="midRaw" class="text-[11px] font-bold text-emerald-700">110 / 110 صح</span>
                 </div>
                 <div class="flex items-baseline gap-1.5 my-2">
-                  <span id="midTotal" class="text-3xl font-black text-emerald-800">876</span>
+                  <span id="midTotal" class="text-3xl font-black text-emerald-800">930</span>
                   <span class="text-xs font-bold text-emerald-600/80">/ <span class="cap-label">1000</span></span>
                 </div>
               </div>
               <div class="pt-3 border-t border-emerald-200/70 space-y-1.5 text-xs">
-                <div class="flex justify-between"><span class="text-emerald-900/70">العلمي (75%):</span><span id="midSci" class="font-extrabold text-emerald-900">885</span></div>
-                <div class="flex justify-between"><span class="text-emerald-900/70">المهارات (25%):</span><span id="midSkills" class="font-extrabold text-emerald-900">850</span></div>
+                <div class="flex justify-between"><span class="text-emerald-900/70">العلمي (75%):</span><span id="midSci" class="font-extrabold text-emerald-900">930</span></div>
+                <div class="flex justify-between"><span class="text-emerald-900/70">المهارات (25%):</span><span id="midSkills" class="font-extrabold text-emerald-900">930</span></div>
               </div>
             </div>
             <div class="bento-card p-5 flex flex-col justify-between">
@@ -1099,13 +1100,13 @@
                   <span id="worstRaw" class="text-[11px] font-bold text-slate-400">110 / 110 صح</span>
                 </div>
                 <div class="flex items-baseline gap-1.5 my-2">
-                  <span id="worstTotal" class="text-3xl font-black text-slate-900">876</span>
+                  <span id="worstTotal" class="text-3xl font-black text-slate-900">930</span>
                   <span class="text-xs font-bold text-slate-400">/ <span class="cap-label">1000</span></span>
                 </div>
               </div>
               <div class="pt-3 border-t border-slate-100 space-y-1.5 text-xs">
-                <div class="flex justify-between"><span class="text-slate-500">العلمي (75%):</span><span id="worstSci" class="font-bold text-slate-800">885</span></div>
-                <div class="flex justify-between"><span class="text-slate-500">المهارات (25%):</span><span id="worstSkills" class="font-bold text-slate-800">850</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">العلمي (75%):</span><span id="worstSci" class="font-bold text-slate-800">930</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">المهارات (25%):</span><span id="worstSkills" class="font-bold text-slate-800">930</span></div>
               </div>
             </div>
           </div>
@@ -1121,9 +1122,9 @@
               <canvas id="bellCurveCanvas" class="w-full h-full block"></canvas>
             </div>
             <div class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3 text-center bg-slate-50 rounded-2xl p-3 border border-slate-100">
-              <div><span class="text-[11px] text-slate-500 block">متوسط الطلاب (صح)</span><span id="meanCorrectInfo" class="text-sm font-extrabold text-slate-800">85 / 110</span></div>
+              <div><span class="text-[11px] text-slate-500 block">متوسط الطلاب (صح)</span><span id="meanCorrectInfo" class="text-sm font-extrabold text-slate-800">74 / 110</span></div>
               <div><span class="text-[11px] text-slate-500 block">إجاباتك المرجّحة (صح)</span><span id="userCorrectInfo" class="text-sm font-extrabold text-emerald-700">110 / 110</span></div>
-              <div class="col-span-2 sm:col-span-1"><span class="text-[11px] text-slate-500 block">الفارق فوق المتوسط</span><span id="diffCorrectInfo" class="text-sm font-extrabold text-teal-700">+25 سؤالاً</span></div>
+              <div class="col-span-2 sm:col-span-1"><span class="text-[11px] text-slate-500 block">الفارق فوق المتوسط</span><span id="diffCorrectInfo" class="text-sm font-extrabold text-teal-700">+36 سؤالاً</span></div>
             </div>
           </div>
         </div>
@@ -1136,7 +1137,7 @@
           <p><strong>• معيار (Z):</strong> يوضح كم تبعد درجتك عن متوسط بقية المختبرين (كلما زاد الرقم الموجب كنت ضمن نسبة أعلى من الطلاب).</p>
           <p><strong>• هذه الحاسبة تقدير وليست نتيجة رسمية:</strong> تحوّل عدد أخطائك إلى درجة تقديرية باستخدام نموذج التوزيع الطبيعي وبوزن 75% للقسم العلمي و25% لقسم المهارات. هذه تقديرات خاصة بالمنصة وليست أرقاماً منشورة من «قياس».</p>
           <p><strong>• الأسئلة المشكوك فيها:</strong> تظهر ثلاث حالات: المتفائل (كلها صح)، والمتوقع (نصفها صح)، وأسوأ احتمال (كلها خطأ).</p>
-          <p><strong>• الحسبة المعايرة بين الحاسبة والمحاكيات:</strong> تعتمد المنصة بالكامل على معيار موحّد معاير على نتائج الفترة الأولى (متوسط أخطاء 32 خطأ من 110 • انحراف خام 8.06 للعلمي و2.02 للمهارات على مقياس 500 ± 150σ)، بحيث تعادل 10 أخطاء علمي + 3 أخطاء مهارات درجة 781 من 1000.</p>
+          <p><strong>• الحسبة المعايرة بين الحاسبة والمحاكيات:</strong> تعتمد المنصة بالكامل على نموذج IRT / Logit غير الخطي المعاير على 4 نتائج فعلية من الفترة الأولى (بهامش فرق ±5 درجات داخل نطاق المعايرة)، حيث يكون تأثير الخطأ أعلى في القمة وفي قسم المهارات (22 سؤالاً بوزن 25%) وأكثر تدرّجاً في وسط القسم العلمي (88 سؤالاً بوزن 75%).</p>
         </div>
       </details>
     </div>
@@ -1296,7 +1297,7 @@
         <div class="bento-card p-5 sm:p-6 space-y-4">
           <div class="p-4 rounded-2xl border-2 border-emerald-600/80 bg-emerald-50/70 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div class="text-sm font-extrabold text-emerald-900">المعيار المعاير للمنصة 🎯 (متوسط الأخطاء: 32 • معاير على ف1)</div>
+              <div class="text-sm font-extrabold text-emerald-900">نموذج IRT / Logit الموحّد للمنصة 🎯 (معاير على 4 نتائج ف1)</div>
               <div id="studentsStatsSummary" class="text-xs text-emerald-700 mt-1">تُحسب درجة المحاكي بنفس معادلة الحاسبة الموحدة تماماً لضمان تطابق التوقع.</div>
             </div>
             <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold shrink-0">حسبة موحّدة ✓</span>
@@ -2067,20 +2068,20 @@
   <script type="module">
     const TOTAL_SCI = 88;
     const TOTAL_SKILLS = 22;
-    const VALID_SD_MODES = ['weak', 'medium', 'strong', 'mock', 'calibrated'];
+    const VALID_SD_MODES = ['weak', 'medium', 'strong', 'mock', 'calibrated', 'irt'];
     const DEFAULT_STATE = {
       skillsConfirmed: 0,
       skillsUncertain: 0,
       sciConfirmed: 0,
       sciUncertain: 0,
-      avgMistakes: 32,
-      sdMode: 'calibrated',
+      avgMistakes: 36,
+      sdMode: 'irt',
       maxCap: 1000
     };
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 
-    const APP_VERSION = '13';
+    const APP_VERSION = '15';
     const MIN_VALID_DURATION_SECONDS = 600;
     const F2_GOAL_ATTEMPTS = 300;
     const STATS_API_URL = 'https://script.google.com/macros/s/AKfycbzH1QhH3BS_GunUWUCSzIiFLSLQltYC_E5XsGyiP03w2AwBArX5aQ-qbzRs6sFuxjA6/exec';
@@ -2336,22 +2337,26 @@
       });
     }
 
-    // ==================== منطق الحاسبة (المعيار المعاير على نتائج ف1: 10 علمي + 3 مهارات = 781) ====================
-    const AVG_MIN = 32;
-    const AVG_MAX = 32;
-    const AVG_DEFAULT = 32;
-    const UNIFIED_AVG_MISTAKES = 32;
-    const UNIFIED_SD_MODE = 'calibrated';
+    // ==================== منطق الحاسبة (نموذج IRT / Logit المعاير على 4 نتائج فعلية من ف1) ====================
+    const AVG_MIN = 36;
+    const AVG_MAX = 36;
+    const AVG_DEFAULT = 36;
+    const UNIFIED_AVG_MISTAKES = 36;
+    const UNIFIED_SD_MODE = 'irt';
 
-    // معاملات الانحراف المعياري المعايرة (متوسط 32 خطأ = 25.6 علمي + 6.4 مهارات | σ_علمي=8.06 • σ_مهارات=2.02 | مقياس 500 ± 150σ)
+    // معادلات IRT / Logit المعايرة على 4 نتائج فعلية من الفترة الأولى:
+    // Sci(m)    = 722.42 + 40.17 * ln((88.5 - m) / (m + 0.5))
+    // Skills(m) = 566.46 + 95.36 * ln((22.5 - m) / (m + 0.5))
+    // Total     = 0.75 * Sci + 0.25 * Skills
     const CALIBRATED_MODEL = {
-      avgMistakes: 32,
-      sciMeanMistakes: 25.6,
-      skillsMeanMistakes: 6.4,
-      sdSci: 8.06,
-      sdSkills: 2.02,
-      scaleMean: 500,
-      scaleSd: 150
+      sciIntercept: 722.42,
+      sciSlope: 40.17,
+      skillsIntercept: 566.46,
+      skillsSlope: 95.36,
+      continuityC: 0.5,
+      scaleMean: 650,
+      scaleSd: 100,
+      refMeanMistakes: 36
     };
 
     function normalCdf(z) {
@@ -2362,16 +2367,22 @@
       return 0.5 * (1 + sign * erf);
     }
 
-    function computeSingleScenario(sciM, skM, maxCap, customAvgMistakes = null) {
-      const avgM = Number.isFinite(customAvgMistakes) ? customAvgMistakes : CALIBRATED_MODEL.avgMistakes;
-      const sciMeanM = avgM * (TOTAL_SCI / (TOTAL_SCI + TOTAL_SKILLS));
-      const skMeanM = avgM * (TOTAL_SKILLS / (TOTAL_SCI + TOTAL_SKILLS));
-      const zSci = (sciMeanM - sciM) / CALIBRATED_MODEL.sdSci;
-      const zSkills = (skMeanM - skM) / CALIBRATED_MODEL.sdSkills;
-      const zWeighted = 0.75 * zSci + 0.25 * zSkills;
-      const sciScore = clamp(Math.round(CALIBRATED_MODEL.scaleMean + CALIBRATED_MODEL.scaleSd * zSci), 0, maxCap);
-      const skillsScore = clamp(Math.round(CALIBRATED_MODEL.scaleMean + CALIBRATED_MODEL.scaleSd * zSkills), 0, maxCap);
-      const totalScore = clamp(Math.round(CALIBRATED_MODEL.scaleMean + CALIBRATED_MODEL.scaleSd * zWeighted), 0, maxCap);
+    function computeIrtRaw(totalQ, mistakes, intercept, slope) {
+      const m = clamp(Number(mistakes) || 0, 0, totalQ);
+      const c = CALIBRATED_MODEL.continuityC;
+      return intercept + slope * Math.log((totalQ - m + c) / (m + c));
+    }
+
+    function computeSingleScenario(sciM, skM, maxCap) {
+      const sciRaw = clamp(computeIrtRaw(TOTAL_SCI, sciM, CALIBRATED_MODEL.sciIntercept, CALIBRATED_MODEL.sciSlope), 0, maxCap);
+      const skillsRaw = clamp(computeIrtRaw(TOTAL_SKILLS, skM, CALIBRATED_MODEL.skillsIntercept, CALIBRATED_MODEL.skillsSlope), 0, maxCap);
+      const totalRaw = clamp(0.75 * sciRaw + 0.25 * skillsRaw, 0, maxCap);
+      const zSci = (sciRaw - CALIBRATED_MODEL.scaleMean) / CALIBRATED_MODEL.scaleSd;
+      const zSkills = (skillsRaw - CALIBRATED_MODEL.scaleMean) / CALIBRATED_MODEL.scaleSd;
+      const zWeighted = (totalRaw - CALIBRATED_MODEL.scaleMean) / CALIBRATED_MODEL.scaleSd;
+      const sciScore = Math.round(sciRaw);
+      const skillsScore = Math.round(skillsRaw);
+      const totalScore = Math.round(totalRaw);
       const userSciCorrect = TOTAL_SCI - sciM;
       const userSkillsCorrect = TOTAL_SKILLS - skM;
       return {
@@ -2410,7 +2421,7 @@
     }
 
     const state = { ...DEFAULT_STATE, avgMistakes: AVG_DEFAULT };
-    const CALC_STATE_KEY = 'nabthati_calc_state_v2';
+    const CALC_STATE_KEY = 'nabthati_calc_state_v3';
     const calcCache = new Map();
     let calcDebounceTimer = null;
     let calcReqSeq = 0;
@@ -2633,7 +2644,7 @@
       const xToPx = (x) => padLeft + ((x - minX) / (maxX - minX)) * plotW;
       const pdf = (x) => Math.exp(-0.5 * Math.pow(x / spread, 2)) / spread;
       const maxPdf = pdf(0);
-      const peakScale = (state.sdMode === 'strong' || state.sdMode === 'calibrated') ? 0.92 : state.sdMode === 'medium' ? 0.82 : 0.65;
+      const peakScale = (state.sdMode === 'strong' || state.sdMode === 'calibrated' || state.sdMode === 'irt') ? 0.92 : state.sdMode === 'medium' ? 0.82 : 0.65;
       const yToPx = (yVal) => baseY - (yVal / maxPdf) * (plotH * peakScale);
 
       const userVisualX = clamp(userZ * spread, minX + 0.15, maxX - 0.15);
@@ -3489,12 +3500,17 @@
         calcCache.set(mockCalcKey, cachedUnified);
       }
       const calcRes = cachedUnified.mid;
+      const sciOneBetter = computeSingleScenario(Math.max(0, r.sciMistakes - 1), r.skillsMistakes, 1000);
+      const skOneBetter = computeSingleScenario(r.sciMistakes, Math.max(0, r.skillsMistakes - 1), 1000);
+      const sciMarginalLoss = Math.max(1, sciOneBetter.totalScore - calcRes.totalScore);
+      const skMarginalLoss = Math.max(1, skOneBetter.totalScore - calcRes.totalScore);
+
       const itemDiagnostics = Array.isArray(r.questionsSlim) ? r.questionsSlim.map((qs, idx) => {
         const pctRaw = (attempts >= 5 && Array.isArray(liveStats.qCorrect) && liveStats.qCorrect.length > idx)
           ? (liveStats.qCorrect[idx] / attempts)
           : (typeof qs.pPrior === 'number' ? qs.pPrior : 0.72);
         const pctCorrect = Math.round(clamp(pctRaw, 0.05, 0.98) * 100);
-        const baseLost = qs.section === 'skills' ? Math.round((0.25 * 150) / CALIBRATED_MODEL.sdSkills) : Math.round((0.75 * 150) / CALIBRATED_MODEL.sdSci);
+        const baseLost = qs.section === 'skills' ? skMarginalLoss : sciMarginalLoss;
         const impactLevel = pctCorrect >= 80 ? 'عالي' : (pctCorrect >= 65 ? 'متوسط' : 'منخفض');
         const impactColor = pctCorrect >= 80
           ? 'bg-rose-50 text-rose-700 border-rose-200'
@@ -3511,11 +3527,11 @@
       document.getElementById('resTotalCorrect').textContent = `${110 - r.totalMistakes} / 110`;
       document.getElementById('resZScore').textContent = `${calcRes.zWeighted >= 0 ? '+' : ''}${calcRes.zWeighted.toFixed(2)}σ`;
 
-      document.getElementById('resModeDesc').textContent = `${cachedUnified.percentileText} • المعيار المعاير: متوسط 32 خطأ (مطابق للحاسبة).`;
+      document.getElementById('resModeDesc').textContent = `${cachedUnified.percentileText} • محسوبة بنموذج IRT/Logit (مطابق للحاسبة).`;
 
       const calBadge = document.getElementById('resCalibrationBadge');
       if (calBadge) {
-        calBadge.textContent = '📊 المعيار المعاير: متوسط 32 خطأ • σ_علمي=8.06 • σ_مهارات=2.02';
+        calBadge.textContent = '📊 نموذج IRT / Logit • معاير على 4 نتائج فعلية (ف1)';
         calBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-white/15 text-emerald-50 border border-white/20 mt-1';
       }
 
@@ -3526,7 +3542,7 @@
       const stuSumEl = document.getElementById('studentsStatsSummary');
       if (stuSumEl) {
         const liveAvgTxt = attempts > 0 ? ` • متوسط أخطاء طلاب المنصة: ${(liveStats.totalMistakesSum / attempts).toFixed(1)} (${attempts} محاولة)` : '';
-        stuSumEl.textContent = `تُحسب درجتك بالمعيار المعاير (متوسط 32 خطأ • نقطة الارتكاز: 10 علمي + 3 مهارات = 781)${liveAvgTxt}`;
+        stuSumEl.textContent = `تُحسب درجتك بنموذج IRT / Logit غير الخطي المعاير على 4 نتائج فعلية من ف1${liveAvgTxt}`;
       }
 
       const breakdown = document.getElementById('subjectBreakdown');
@@ -4701,7 +4717,7 @@
           skillsScore: el.heroSkillsScore.textContent,
           skillsSub: el.heroSkillsRaw.textContent,
           totalCorrect: el.userCorrectInfo.textContent,
-          durationText: `متوسط الطلاب: ${state.avgMistakes} خطأ`,
+          durationText: 'نموذج IRT / Logit (معاير على ف1)',
           subtitle: el.heroPercentileText.textContent
         }, downloadCalcCardBtn, '🖼️ بطاقة');
       });
@@ -5659,8 +5675,8 @@
     function getCmdItems() {
       const items = [
         { icon: '🏠', title: 'الرئيسية ولوحة التحكم', sub: 'العد التنازلي + الرادار + المهام', run: () => switchTab('home') },
-        { icon: '🔥', title: 'محاكي الفترة الثانية 2027 (110 أسئلة)', sub: 'مهارات ارتقاء ف2 + علمي محمد تحصيلي ف2 (معيار 32 خطأ)', run: () => { switchTab('mocks'); const f2 = MOCKS_CATALOG.find(m => m.id === 'f2'); if (f2) loadAndStartMock(f2); } },
-        { icon: '📝', title: 'محاكي الفترة الأولى (110 أسئلة)', sub: 'اختبار كامل بالمعيار المعاير (متوسط 32 خطأ)', run: () => switchTab('mocks') },
+        { icon: '🔥', title: 'محاكي الفترة الثانية 2027 (110 أسئلة)', sub: 'مهارات ارتقاء ف2 + علمي محمد تحصيلي ف2 (نموذج IRT/Logit)', run: () => { switchTab('mocks'); const f2 = MOCKS_CATALOG.find(m => m.id === 'f2'); if (f2) loadAndStartMock(f2); } },
+        { icon: '📝', title: 'محاكي الفترة الأولى (110 أسئلة)', sub: 'اختبار كامل بالمعيار المعاير (نموذج IRT/Logit)', run: () => switchTab('mocks') },
         { icon: '📊', title: 'حاسبة الدرجة والمنحنى', sub: 'التوزيع الطبيعي والانحراف المعياري', run: () => switchTab('calc') },
         { icon: '⚡', title: 'دروس المواد (الفيزياء والرياضيات)', sub: 'تدريب تفاعلي برسومات SVG وشرح فوري', run: () => switchTab('physics') },
         { icon: '📏', title: 'القوانين والمتطابقات', sub: 'تدريب سريع + تحدّي الـ 60 ثانية', run: () => switchTab('formulas') },
